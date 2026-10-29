@@ -1,6 +1,6 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { fetchProducts } from '@/features/products/api';
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { fetchProducts } from '../features/products/api';
 
 export const Route = createFileRoute('/')({
   component: DashboardPage,
