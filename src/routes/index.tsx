@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { StatCard } from '../componets/StatCard';
 import { fetchProducts } from '../features/products/api';
 
 export const Route = createFileRoute('/')({
@@ -40,7 +41,7 @@ function DashboardPage() {
       <section className="rounded-xl border border-slate-200 bg-white p-6">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">Low stock alerts</h2>
-          <Link to="/stock" className="text-sm font-medium text-blue-600 hover:text-blue-700">
+          <Link to="/stock" className="text-sm font-medium text-slate-600 hover:text-slate-700">
             View stock
           </Link>
         </div>
@@ -64,15 +65,6 @@ function DashboardPage() {
           </ul>
         )}
       </section>
-    </div>
-  );
-}
-
-function StatCard({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-xl border border-slate-200 bg-white p-6">
-      <p className="text-sm text-slate-500">{label}</p>
-      <p className="mt-2 text-2xl font-bold">{value}</p>
     </div>
   );
 }
