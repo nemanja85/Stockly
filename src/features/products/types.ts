@@ -9,3 +9,8 @@ export type Product = {
   createdAt: string
   updatedAt: string
 }
+
+export type StatCard = {
+  label: string;
+  value: string;
+};
