@@ -1,10 +1,14 @@
 import { createRootRoute, Link, Outlet } from '@tanstack/react-router';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 import { useEffect } from 'react';
+import { NotFoundPage } from '../componets/NotFoundPage';
 import { useThemeStore } from '../stores/theme';
 
 export const Route = createRootRoute({
   component: RootLayout,
+  notFoundComponent: () => {
+    <NotFoundPage title="404" description="We couldn't find this page in Stockly" />;
+  },
 });
 
 function RootLayout() {

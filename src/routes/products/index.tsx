@@ -1,0 +1,184 @@
+import { useQuery } from '@tanstack/react-query';
+import { createFileRoute, Link } from '@tanstack/react-router';
+import {
+  createColumnHelper,
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  useReactTable,
+  type SortingState,
+} from '@tanstack/react-table';
+import { useState } from 'react';
+import { fetchProducts } from '../../features/products/api';
+import type { Product } from '../../features/products/types';
+
+export const Route = createFileRoute('/products/')({
+  component: ProductsPage,
+});
+
+const columnHelper = createColumnHelper<Product>();
+
+const columns = [
+  columnHelper.accessor('name', {
+    header: 'Product',
+    cell: (info) => (
+      <div>
+        <p className="font-medium">{info.getValue()}</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">{info.row.original.sku}</p>
+      </div>
+    ),
+  }),
+  columnHelper.accessor('category', {
+    header: 'Category',
+  }),
+  columnHelper.accessor('price', {
+    header: 'Price',
+    cell: (info) => `$${info.getValue().toFixed(2)}`,
+  }),
+  columnHelper.accessor('quantity', {
+    header: 'Stock',
+    cell: (info) => {
+      const product = info.row.original;
+      const isLow = product.quantity <= product.lowStockThreshold;
+
+      return (
+        <span
+          className={`rounded-full px-3 py-1 text-sm font-medium ${
+            isLow
+              ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300'
+              : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
+          }`}
+        >
+          {info.getValue()} units
+        </span>
+      );
+    },
+  }),
+  columnHelper.display({
+    id: 'actions',
+    header: '',
+    cell: ({ row }) => (
+      <Link
+        to="/products/$productId"
+        params={{ productId: row.original.id }}
+        className="text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+      >
+        View
+      </Link>
+    ),
+  }),
+];
+
+function ProductsPage() {
+  const [search, setSearch] = useState('');
+  const [sorting, setSorting] = useState<SortingState>([]);
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['products'],
+    queryFn: fetchProducts,
+  });
+
+  const products = data ?? [];
+
+  const table = useReactTable({
+    data: products,
+    columns,
+    state: {
+      globalFilter: search,
+      sorting,
+    },
+    onGlobalFilterChange: setSearch,
+    onSortingChange: setSorting,
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+  });
+
+  if (isLoading) {
+    return <p className="text-slate-500 dark:text-slate-400">Loading products…</p>;
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Products</h1>
+          <p className="text-slate-500 dark:text-slate-400">Find products, check stock levels, and manage inventory.</p>
+        </div>
+
+        <Link
+          to="/products/new"
+          className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500"
+        >
+          Add product
+        </Link>
+      </div>
+
+      <input
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+        placeholder="Search by name, SKU, or category…"
+        className="w-full max-w-md rounded-lg border border-slate-300 bg-white px-4 py-2 text-slate-900 outline-none focus:border-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:border-blue-500"
+      />
+
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <table className="w-full text-left">
+          <thead className="bg-slate-50 text-sm uppercase tracking-wide text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+            {table.getHeaderGroups().map((headerGroup) => (
+              <tr key={headerGroup.id}>
+                {headerGroup.headers.map((header) => (
+                  <th
+                    key={header.id}
+                    onClick={header.column.getToggleSortingHandler()}
+                    className="cursor-pointer px-6 py-4 font-medium"
+                  >
+                    {flexRender(header.column.columnDef.header, header.getContext())}
+                  </th>
+                ))}
+              </tr>
+            ))}
+          </thead>
+
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            {table.getRowModel().rows.map((row) => (
+              <tr key={row.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                {row.getVisibleCells().map((cell) => (
+                  <td key={cell.id} className="px-6 py-4">
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}
+        </p>
+
+        <div className="flex gap-2">
+          <button
+            onClick={() => table.previousPage()}
+            disabled={!table.getCanPreviousPage()}
+            className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 transition hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+          >
+            Previous
+          </button>
+
+          <button
+            onClick={() => table.nextPage()}
+            disabled={!table.getCanNextPage()}
+            className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 transition hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,49 +1,70 @@
-import type { Product } from './types'
+import type { CreateProductInput, Product } from './types';
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api'
+const API_URL =
+  import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api';
 
 export async function fetchProducts(): Promise<Product[]> {
-  const response = await fetch(`${API_URL}/products`)
-  if (!response.ok) throw new Error('Failed to fetch products')
-  return response.json()
+  const response = await fetch(`${API_URL}/products`);
+
+  if (!response.ok) {
+    throw new Error('Failed to fetch products');
+  }
+
+  return response.json();
 }
 
 export async function fetchProduct(productId: string): Promise<Product> {
-  const response = await fetch(`${API_URL}/products/${productId}`)
-  if (!response.ok) throw new Error('Failed to fetch product')
-  return response.json()
+  const response = await fetch(
+    `${API_URL}/products/${encodeURIComponent(productId)}`,
+  );
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch product (${response.status})`);
+  }
+
+  return response.json();
 }
 
 export async function createProduct(
-  product: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>,
+  input: CreateProductInput,
 ): Promise<Product> {
   const response = await fetch(`${API_URL}/products`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(product),
-  })
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(input),
+  });
 
-  if (!response.ok) throw new Error('Failed to create product')
-  return response.json()
+  if (!response.ok) {
+    throw new Error('Failed to create product');
+  }
+
+  return response.json();
 }
 
 export async function updateProductStock(input: {
-  productId: string
-  quantity: number
-  note: string
+  productId: string;
+  quantity: number;
+  note: string;
 }): Promise<Product> {
   const response = await fetch(
-    `${API_URL}/products/${input.productId}/stock`,
+    `${API_URL}/products/${encodeURIComponent(input.productId)}/stock`,
     {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+      },
       body: JSON.stringify({
         quantityChange: input.quantity,
         note: input.note,
       }),
     },
-  )
+  );
 
-  if (!response.ok) throw new Error('Failed to update stock')
-  return response.json()
+  if (!response.ok) {
+    throw new Error('Failed to update stock');
+  }
+
+  return response.json();
 }

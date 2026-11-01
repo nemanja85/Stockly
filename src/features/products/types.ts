@@ -10,6 +10,11 @@ export type Product = {
   updatedAt: string
 }
 
+export type CreateProductInput = Omit<
+  Product,
+  'id' | 'createdAt' | 'updatedAt'
+>;
+
 export type StatCard = {
   label: string;
   value: string;
