@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { StatCard } from '../componets/StatCard';
+import { StatCard } from '../components/StatCard';
 import { fetchProducts } from '../features/products/api';
 
 export const Route = createFileRoute('/')({
