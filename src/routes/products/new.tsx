@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { createProduct } from '../../features/products/api';
+import { Button } from '../../componets/Button';
 
 export const Route = createFileRoute('/products/new')({
   component: NewProductPage,
@@ -87,13 +88,13 @@ function NewProductPage() {
           />
         </div>
 
-        <button
+        <Button
           type="submit"
-          disabled={createProductMutation.isPending}
-          className="w-full rounded-lg bg-slate-900 px-4 py-3 font-medium text-white transition hover:bg-slate-800 disabled:opacity-60 dark:bg-blue-600 dark:hover:bg-blue-500"
-        >
-          {createProductMutation.isPending ? 'Saving…' : 'Create product'}
-        </button>
+          isLoading={createProductMutation.isPending}
+          loadingText="Saving…"
+          className="w-full">
+            Create product
+        </Button>
       </form>
     </div>
   );

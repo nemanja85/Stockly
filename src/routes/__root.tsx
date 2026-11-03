@@ -1,6 +1,7 @@
 import { createRootRoute, Link, Outlet } from '@tanstack/react-router';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 import { useEffect } from 'react';
+import { Button } from '../componets/Button';
 import { NotFoundPage } from '../componets/NotFoundPage';
 import { useThemeStore } from '../stores/theme';
 
@@ -60,11 +61,12 @@ function RootLayout() {
               </Link>
             </nav>
 
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="icon"
               onClick={toggleTheme}
-              aria-label="Toggle theme"
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
             >
               {theme === 'dark' ? (
                 <svg
@@ -97,7 +99,7 @@ function RootLayout() {
                   />
                 </svg>
               )}
-            </button>
+            </Button>
           </div>
         </div>
       </header>
