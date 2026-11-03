@@ -1,8 +1,8 @@
 import { createRootRoute, Link, Outlet } from '@tanstack/react-router';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 import { useEffect } from 'react';
-import { Button } from '../componets/Button';
-import { NotFoundPage } from '../componets/NotFoundPage';
+import { Button } from '../components/Button';
+import { NotFoundPage } from '../components/NotFoundPage';
 import { useThemeStore } from '../stores/theme';
 
 export const Route = createRootRoute({

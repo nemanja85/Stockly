@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
+import { Button } from '../../components/Button';
+import { FormField } from '../../components/FormField';
 import { createProduct } from '../../features/products/api';
-import { Button } from '../../componets/Button';
 
 export const Route = createFileRoute('/products/new')({
   component: NewProductPage,
@@ -51,49 +52,100 @@ function NewProductPage() {
         onSubmit={handleSubmit}
         className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
       >
-        <Field
+        <FormField
           label="Product name"
+          name="name"
           value={form.name}
-          onChange={(value) => setForm({ ...form, name: value })}
+          onChange={(event) =>
+            setForm((current) => ({
+              ...current,
+              name: event.target.value,
+            }))
+          }
+          placeholder="e.g. Wireless keyboard"
           required
         />
 
-        <Field label="SKU" value={form.sku} onChange={(value) => setForm({ ...form, sku: value })} required />
+        <FormField
+          label="SKU"
+          name="sku"
+          value={form.sku}
+          onChange={(event) =>
+            setForm((current) => ({
+              ...current,
+              sku: event.target.value,
+            }))
+          }
+          placeholder="e.g. KEY-001"
+          description="A unique identifier for this product."
+          required
+        />
 
-        <Field label="Category" value={form.category} onChange={(value) => setForm({ ...form, category: value })} />
+        <FormField
+          label="Category"
+          name="category"
+          value={form.category}
+          onChange={(event) =>
+            setForm((current) => ({
+              ...current,
+              category: event.target.value,
+            }))
+          }
+          placeholder="e.g. Accessories"
+        />
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field
+          <FormField
             label="Price"
+            name="price"
             type="number"
+            min={0}
+            step="0.01"
             value={form.price}
-            onChange={(value) => setForm({ ...form, price: value })}
+            onChange={(event) =>
+              setForm((current) => ({
+                ...current,
+                price: event.target.value,
+              }))
+            }
             required
           />
 
-          <Field
+          <FormField
             label="Quantity"
+            name="quantity"
             type="number"
+            min={0}
+            step={1}
             value={form.quantity}
-            onChange={(value) => setForm({ ...form, quantity: value })}
+            onChange={(event) =>
+              setForm((current) => ({
+                ...current,
+                quantity: event.target.value,
+              }))
+            }
             required
           />
 
-          <Field
+          <FormField
             label="Low stock threshold"
+            name="lowStockThreshold"
             type="number"
+            min={0}
+            step={1}
             value={form.lowStockThreshold}
-            onChange={(value) => setForm({ ...form, lowStockThreshold: value })}
+            onChange={(event) =>
+              setForm((current) => ({
+                ...current,
+                lowStockThreshold: event.target.value,
+              }))
+            }
             required
           />
         </div>
 
-        <Button
-          type="submit"
-          isLoading={createProductMutation.isPending}
-          loadingText="Saving…"
-          className="w-full">
-            Create product
+        <Button type="submit" isLoading={createProductMutation.isPending} loadingText="Saving…" className="w-full">
+          Create product
         </Button>
       </form>
     </div>
