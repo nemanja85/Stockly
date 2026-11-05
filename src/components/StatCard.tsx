@@ -1,4 +1,4 @@
-import { type StatCard } from '../features/products/types';
+import { type StatCard } from '../features/types';
 
 export function StatCard({ label, value }: StatCard) {
   return (

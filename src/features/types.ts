@@ -19,3 +19,5 @@ export type StatCard = {
   label: string;
   value: string;
 };
+
+export type StockStatus = 'in-stock' | 'low-stock' | 'out-of-stock';
