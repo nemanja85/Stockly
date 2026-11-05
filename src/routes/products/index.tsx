@@ -1,19 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import {
-  createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useReactTable,
-  type SortingState,
+    createColumnHelper,
+    flexRender,
+    getCoreRowModel,
+    getFilteredRowModel,
+    getPaginationRowModel,
+    getSortedRowModel,
+    useReactTable,
+    type SortingState,
 } from '@tanstack/react-table';
 import { useState } from 'react';
 import { Button } from '../../components/Button';
 import { fetchProducts } from '../../features/products/api';
-import type { Product } from '../../features/products/types';
+import type { Product } from '../../features/types';
 
 export const Route = createFileRoute('/products/')({
   component: ProductsPage,

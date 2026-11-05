@@ -28,8 +28,8 @@ export function AppLayout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-slate-200 dark:border-slate-800">
-        <div className="mx-auto max-w-7xl px-4 py-4 text-xs text-slate-500 dark:text-slate-400 sm:px-6">
+      <footer className="text-center border-t border-slate-200 dark:border-slate-800">
+        <div className="mx-auto max-w-7xl px-4 py-4 text-lg text-slate-500 dark:text-slate-400 sm:px-6">
           Stockly · Product & Inventory Management
         </div>
       </footer>
