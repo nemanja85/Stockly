@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Backend build
+server/dist/
+
+# Local backend environment
+.env.server
+.env.server.local
