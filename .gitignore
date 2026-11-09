@@ -25,10 +25,12 @@ dist-ssr
 
 # Backend build
 server/dist/
-
-# Local backend environment
 .env.server
 .env.server.local
+
+# Local backend environmentG
+.env.server
+.env.server.localG
 
 # Generated Prisma Client
 /server/src/generated/prisma/
