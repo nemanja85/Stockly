@@ -14,6 +14,14 @@ function isPostgresUrl(value: string): boolean {
   }
 }
 
+const corsOriginSchema = z
+  .string()
+  .url()
+  .refine(
+    (value) => !value.endsWith('/'),
+    'Must not include a trailing slash.',
+  );
+
 const envSchema = z.object({
   NODE_ENV: z
     .enum(['development', 'test', 'production'])
@@ -38,6 +46,24 @@ const envSchema = z.object({
     .refine(
       isPostgresUrl,
       'Must be a PostgreSQL URL containing a host and database name.',
+    ),
+  CORS_ALLOWED_ORIGINS: z
+    .string()
+    .min(1, 'Is required.')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter((origin) => origin.length > 0)
+        .map((origin) => {
+          const result = corsOriginSchema.safeParse(origin);
+
+          if (!result.success) {
+            throw new Error(`Invalid CORS origin: ${origin}`);
+          }
+
+          return result.data;
+        }),
     ),
 });
 

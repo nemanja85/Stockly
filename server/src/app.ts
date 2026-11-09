@@ -2,15 +2,14 @@ import cors from 'cors';
 import express, {
   type ErrorRequestHandler,
 } from 'express';
+import { corsOptions } from './config/cors.ts';
 
 const app = express();
 
 app.disable('x-powered-by');
 
 app.use(
-  cors({
-    origin: process.env.CLIENT_ORIGIN ?? 'http://localhost:5173',
-  }),
+  cors(corsOptions),
 );
 
 app.use(express.json({ limit: '1mb' }));
