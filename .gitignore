@@ -29,3 +29,6 @@ server/dist/
 # Local backend environment
 .env.server
 .env.server.local
+
+# Generated Prisma Client
+/server/src/generated/prisma/
