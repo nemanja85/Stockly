@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import { corsOptions } from './config/cors.ts';
 import { productsRouter } from './features/products/products.routes.ts';
+import { prisma } from './lib/prisma.ts';
 import { errorHandler } from './middleware/error-handler.ts';
 
 const app = express();
@@ -12,11 +13,30 @@ app.use(cors(corsOptions));
 
 app.use(express.json({ limit: '1mb' }));
 
-app.get('/api/health', (_request, response) => {
-  response.status(200).json({
-    status: 'ok',
-    service: 'stockly-api',
-  });
+app.get('/api/health', async (_request, response) => {
+  try {
+    await Promise.race([
+      prisma.$queryRaw`SELECT 1`,
+      new Promise((_, reject) => {
+        setTimeout(
+          () => reject(new Error('Database health check timed out.')),
+          2_000,
+        );
+      }),
+    ]);
+
+    response.status(200).json({
+      status: 'ok',
+      service: 'stockly-api',
+      database: 'connected',
+    });
+  } catch {
+    response.status(503).json({
+      status: 'unavailable',
+      service: 'stockly-api',
+      database: 'unavailable',
+    });
+  }
 });
 
 app.use('/api/products', productsRouter);
