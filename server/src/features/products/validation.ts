@@ -39,3 +39,36 @@ export const createProductSchema = z.object({
     .int('Low-stock threshold must be an integer.')
     .min(0, 'Low-stock threshold cannot be negative.'),
 });
+
+export const updateProductSchema = createProductSchema.partial();
+
+export const productListQuerySchema = z.object({
+  search: z
+    .string()
+    .trim()
+    .max(100, 'Search must contain at most 100 characters.')
+    .optional(),
+
+  sortBy: z
+    .enum(['name', 'sku', 'category', 'quantity', 'price', 'createdAt'])
+    .default('createdAt'),
+
+  sortDirection: z.enum(['asc', 'desc']).default('desc'),
+
+  page: z.coerce
+    .number()
+    .int('Page must be an integer.')
+    .min(1, 'Page must be at least 1.')
+    .default(1),
+
+  pageSize: z.coerce
+    .number()
+    .int('Page size must be an integer.')
+    .min(1, 'Page size must be at least 1.')
+    .max(100, 'Page size must be at most 100.')
+    .default(10),
+});
+
+export type CreateProductInput = z.infer<typeof createProductSchema>;
+export type UpdateProductInput = z.infer<typeof updateProductSchema>;
+export type ProductListQuery = z.infer<typeof productListQuerySchema>;
