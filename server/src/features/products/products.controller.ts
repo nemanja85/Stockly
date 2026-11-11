@@ -1,0 +1,47 @@
+import type { Request, Response } from 'express';
+import {
+  createProductRecord,
+  listProducts,
+  updateProductRecord,
+} from './products.service.ts';
+import type {
+  CreateProductInput,
+  ProductListQuery,
+  UpdateProductInput,
+} from './validation.ts';
+
+export async function getProducts(
+  _request: Request,
+  response: Response,
+): Promise<void> {
+  const query = response.locals.productListQuery as ProductListQuery;
+
+  const result = await listProducts(query);
+
+  response.status(200).json(result);
+}
+
+export async function createProduct(
+  request: Request<unknown, unknown, CreateProductInput>,
+  response: Response,
+): Promise<void> {
+  const product = await createProductRecord(request.body);
+
+  response.status(201).json({
+    data: product,
+  });
+}
+
+export async function updateProduct(
+  request: Request<{ productId: string }, unknown, UpdateProductInput>,
+  response: Response,
+): Promise<void> {
+  const product = await updateProductRecord(
+    request.params.productId,
+    request.body,
+  );
+
+  response.status(200).json({
+    data: product,
+  });
+}
