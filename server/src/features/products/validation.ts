@@ -69,6 +69,32 @@ export const productListQuerySchema = z.object({
     .default(10),
 });
 
+export const createStockAdjustmentSchema = z.object({
+  type: z.enum(['RECEIVING', 'SHIPMENT', 'ADJUSTMENT']),
+  quantityChange: z
+    .number()
+    .int('Quantity change must be an integer.')
+    .refine(
+      (value) => value !== 0,
+      'Quantity change cannot be zero.',
+    ),
+  reason: z
+    .string()
+    .trim()
+    .min(1, 'Reason is required.')
+    .max(120, 'Reason must contain at most 120 characters.'),
+  note: z
+    .string()
+    .trim()
+    .max(500, 'Note must contain at most 500 characters.')
+    .optional()
+    .transform((value) => (value ? value : undefined)),
+});
+
+export type CreateStockAdjustmentInput = z.infer<
+  typeof createStockAdjustmentSchema
+>;
+
 export type CreateProductInput = z.infer<typeof createProductSchema>;
 export type UpdateProductInput = z.infer<typeof updateProductSchema>;
 export type ProductListQuery = z.infer<typeof productListQuerySchema>;
