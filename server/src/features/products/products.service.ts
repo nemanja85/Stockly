@@ -4,6 +4,7 @@ import { prisma } from '../../lib/prisma.ts';
 import type { ProductDto, ProductListResponse } from './types.ts';
 import type {
   CreateProductInput,
+  CreateStockAdjustmentInput,
   ProductListQuery,
   UpdateProductInput,
 } from './validation.ts';
@@ -122,4 +123,56 @@ function serializeProduct(product: {
     createdAt: product.createdAt.toISOString(),
     updatedAt: product.updatedAt.toISOString(),
   };
+}
+
+export async function createStockAdjustmentRecord(
+  productId: string,
+  input: CreateStockAdjustmentInput,
+): Promise<ProductDto> {
+  const product = await prisma.$transaction(async (tx) => {
+    const existingProduct = await tx.product.findUnique({
+      where: { id: productId },
+    });
+
+    if (!existingProduct) {
+      throw ApiError.notFound('Product not found.');
+    }
+
+    const quantityAfter =
+      existingProduct.quantity + input.quantityChange;
+
+    if (quantityAfter < 0) {
+      throw ApiError.validation(
+        'Stock adjustment would result in a negative quantity.',
+        {
+          quantityBefore: existingProduct.quantity,
+          quantityChange: input.quantityChange,
+          quantityAfter,
+        },
+      );
+    }
+
+    const updatedProduct = await tx.product.update({
+      where: { id: productId },
+      data: {
+        quantity: quantityAfter,
+      },
+    });
+
+    await tx.stockMovement.create({
+      data: {
+        productId,
+        type: input.type,
+        quantityChange: input.quantityChange,
+        quantityBefore: existingProduct.quantity,
+        quantityAfter,
+        reason: input.reason,
+        note: input.note,
+      },
+    });
+
+    return updatedProduct;
+  });
+
+  return serializeProduct(product);
 }

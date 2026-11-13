@@ -1,11 +1,13 @@
 import type { Request, Response } from 'express';
 import {
   createProductRecord,
+  createStockAdjustmentRecord,
   listProducts,
   updateProductRecord,
 } from './products.service.ts';
 import type {
   CreateProductInput,
+  CreateStockAdjustmentInput,
   ProductListQuery,
   UpdateProductInput,
 } from './validation.ts';
@@ -37,6 +39,24 @@ export async function updateProduct(
   response: Response,
 ): Promise<void> {
   const product = await updateProductRecord(
+    request.params.productId,
+    request.body,
+  );
+
+  response.status(200).json({
+    data: product,
+  });
+}
+
+export async function createStockAdjustment(
+  request: Request<
+    { productId: string },
+    unknown,
+    CreateStockAdjustmentInput
+  >,
+  response: Response,
+): Promise<void> {
+  const product = await createStockAdjustmentRecord(
     request.params.productId,
     request.body,
   );
