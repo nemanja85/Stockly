@@ -49,8 +49,32 @@ export async function listProducts(
 export async function createProductRecord(
   input: CreateProductInput,
 ): Promise<ProductDto> {
-  const product = await prisma.product.create({
-    data: input,
+  const product = await prisma.$transaction(async (tx) => {
+    const createdProduct = await tx.product.create({
+      data: {
+        name: input.name,
+        sku: input.sku,
+        category: input.category,
+        price: input.price,
+        quantity: input.quantity,
+        lowStockThreshold: input.lowStockThreshold,
+      },
+    });
+
+    if (input.quantity > 0) {
+      await tx.stockMovement.create({
+        data: {
+          productId: createdProduct.id,
+          type: 'RECEIVING',
+          quantityChange: input.quantity,
+          quantityBefore: 0,
+          quantityAfter: input.quantity,
+          reason: 'Initial stock',
+        },
+      });
+    }
+
+    return createdProduct;
   });
 
   return serializeProduct(product);
