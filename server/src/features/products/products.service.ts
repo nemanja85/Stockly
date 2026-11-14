@@ -1,4 +1,6 @@
-import type { Prisma } from '../../generated/prisma/client.js';
+import {
+  Prisma
+} from '../../generated/prisma/client.ts';
 import { ApiError } from '../../lib/api-error.ts';
 import { prisma } from '../../lib/prisma.ts';
 import type { ProductDto, ProductListResponse } from './types.ts';
@@ -170,12 +172,40 @@ export async function createStockAdjustmentRecord(
       );
     }
 
-    const updatedProduct = await tx.product.update({
-      where: { id: productId },
-      data: {
-        quantity: quantityAfter,
-      },
-    });
+    let updatedProduct;
+
+    try {
+      updatedProduct = await tx.product.update({
+        where: {
+          id: productId,
+          quantity: {
+            gte: Math.abs(
+              input.quantityChange < 0 ? input.quantityChange : 0,
+            ),
+          },
+        },
+        data: {
+          quantity: {
+            increment: input.quantityChange,
+          },
+        },
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        throw ApiError.validation(
+          'Stock adjustment would result in a negative quantity.',
+          {
+            quantityBefore: existingProduct.quantity,
+            quantityChange: input.quantityChange,
+          },
+        );
+      }
+
+      throw error;
+    }
 
     await tx.stockMovement.create({
       data: {
