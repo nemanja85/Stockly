@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import {
   createProductRecord,
   createStockAdjustmentRecord,
+  getProductRecord,
   listProducts,
   updateProductRecord,
 } from './products.service.ts';
@@ -21,6 +22,17 @@ export async function getProducts(
   const result = await listProducts(query);
 
   response.status(200).json(result);
+}
+
+export async function getProduct(
+  request: Request<{productId: string}>,
+  response: Response,
+):Promise<void> {
+  const product = await getProductRecord(request.params.productId);
+
+  response.status(200).json({
+    data: product,
+  })
 }
 
 export async function createProduct(
