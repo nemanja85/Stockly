@@ -138,6 +138,24 @@ export async function createStockAdjustmentRecord(
       throw ApiError.notFound('Product not found.');
     }
 
+    if (
+      input.type === 'RECEIVING' &&
+      input.quantityChange <= 0
+    ) {
+      throw ApiError.validation(
+        'Receiving movements must have a positive quantity change.',
+      );
+    }
+
+    if (
+      input.type === 'SHIPMENT' &&
+      input.quantityChange >= 0
+    ) {
+      throw ApiError.validation(
+        'Shipment movements must have a negative quantity change.',
+      );
+    }
+
     const quantityAfter =
       existingProduct.quantity + input.quantityChange;
 
@@ -173,6 +191,20 @@ export async function createStockAdjustmentRecord(
 
     return updatedProduct;
   });
+
+  return serializeProduct(product);
+}
+
+export async function getProductRecord(
+  productId: string,
+): Promise<ProductDto> {
+  const product = await prisma.product.findUnique({
+    where: { id: productId },
+  });
+
+  if (!product) {
+    throw ApiError.notFound('Product not found.');
+  }
 
   return serializeProduct(product);
 }

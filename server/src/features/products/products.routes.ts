@@ -4,6 +4,7 @@ import {
   createProduct,
   createStockAdjustment,
   getProducts,
+  getProduct,
   updateProduct,
 } from './products.controller.ts';
 import {
@@ -25,6 +26,11 @@ productsRouter.post(
   '/',
   validateBody(createProductSchema),
   createProduct,
+);
+
+productsRouter.get(
+  '/:productId',
+  getProduct,
 );
 
 productsRouter.post(
