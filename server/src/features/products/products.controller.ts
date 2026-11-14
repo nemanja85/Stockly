@@ -14,7 +14,7 @@ import type {
 } from './validation.ts';
 
 export async function getProducts(
-  _request: Request<{productId: string}>,
+  _request: Request,
   response: Response,
 ): Promise<void> {
   const query = response.locals.productListQuery as ProductListQuery;
