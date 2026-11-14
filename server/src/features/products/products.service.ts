@@ -132,9 +132,21 @@ export async function createStockAdjustmentRecord(
   input: CreateStockAdjustmentInput,
 ): Promise<ProductDto> {
   const product = await prisma.$transaction(async (tx) => {
-    const existingProduct = await tx.product.findUnique({
-      where: { id: productId },
-    });
+    const existingProducts = await tx.$queryRaw<
+      Array<{
+        id: string;
+        quantity: number;
+      }>
+    >`
+      SELECT
+        id,
+        quantity
+      FROM "products"
+      WHERE id = ${productId}
+      FOR UPDATE
+    `;
+
+    const existingProduct = existingProducts[0];
 
     if (!existingProduct) {
       throw ApiError.notFound('Product not found.');
@@ -172,40 +184,14 @@ export async function createStockAdjustmentRecord(
       );
     }
 
-    let updatedProduct;
-
-    try {
-      updatedProduct = await tx.product.update({
-        where: {
-          id: productId,
-          quantity: {
-            gte: Math.abs(
-              input.quantityChange < 0 ? input.quantityChange : 0,
-            ),
-          },
+    const updatedProduct = await tx.product.update({
+      where: { id: productId },
+      data: {
+        quantity: {
+          increment: input.quantityChange,
         },
-        data: {
-          quantity: {
-            increment: input.quantityChange,
-          },
-        },
-      });
-    } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2025'
-      ) {
-        throw ApiError.validation(
-          'Stock adjustment would result in a negative quantity.',
-          {
-            quantityBefore: existingProduct.quantity,
-            quantityChange: input.quantityChange,
-          },
-        );
-      }
-
-      throw error;
-    }
+      },
+    });
 
     await tx.stockMovement.create({
       data: {
