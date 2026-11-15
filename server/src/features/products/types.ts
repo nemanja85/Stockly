@@ -1,4 +1,4 @@
-export type ProductStockStatus = 'in-stock' | 'low-stock' | 'out-of-stock';
+export type ProductStockStatus = 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
 
 export type StockType = 'RECEIVING' | 'SHIPMENT' | 'ADJUSTMENT';
 
@@ -10,6 +10,7 @@ export type ProductDto = {
   price: number;
   quantity: number;
   lowStockThreshold: number;
+  stockStatus: ProductStockStatus;
   createdAt: string;
   updatedAt: string;
 }
