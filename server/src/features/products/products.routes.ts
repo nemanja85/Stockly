@@ -6,11 +6,13 @@ import {
   getProducts,
   getProduct,
   updateProduct,
+  getStockMovements,
 } from './products.controller.ts';
 import {
   createProductSchema,
   createStockAdjustmentSchema,
   productListQuerySchema,
+  stockMovementListQuerySchema,
   updateProductSchema,
 } from './validation.ts';
 
@@ -44,3 +46,10 @@ productsRouter.patch(
   validateBody(updateProductSchema),
   updateProduct,
 );
+
+productsRouter.get(
+  '/:productId/stock-movements',
+  validateQuery(stockMovementListQuerySchema),
+  getStockMovements,
+);
+

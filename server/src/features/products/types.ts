@@ -1,5 +1,7 @@
 export type ProductStockStatus = 'in-stock' | 'low-stock' | 'out-of-stock';
 
+export type StockType = 'RECEIVING' | 'SHIPMENT' | 'ADJUSTMENT';
+
 export type ProductDto = {
   id: string;
   name: string;
@@ -21,3 +23,24 @@ export interface ProductListResponse {
     totalPages: number;
   };
 }
+
+export type StockMovementDto = {
+  id: string;
+  type: StockType;
+  quantityChange: number;
+  quantityBefore: number;
+  quantityAfter: number;
+  reason: string;
+  note: string | null;
+  createdAt: string;
+};
+
+export type StockMovementListResponse = {
+  data: StockMovementDto[];
+  meta: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  };
+};

@@ -3,11 +3,18 @@ import {
 } from '../../generated/prisma/client.ts';
 import { ApiError } from '../../lib/api-error.ts';
 import { prisma } from '../../lib/prisma.ts';
-import type { ProductDto, ProductListResponse } from './types.ts';
+import type {
+  ProductDto,
+  ProductListResponse,
+  StockMovementDto,
+  StockMovementListResponse
+} from './types.ts';
+
 import type {
   CreateProductInput,
   CreateStockAdjustmentInput,
   ProductListQuery,
+  StockMovementListQuery,
   UpdateProductInput,
 } from './validation.ts';
 
@@ -103,6 +110,40 @@ export async function updateProductRecord(
   return serializeProduct(product);
 }
 
+export async function listStockMovements(
+  productId: string,
+  query: StockMovementListQuery,
+): Promise<StockMovementListResponse> {
+  await getProductRecord(productId);
+
+  const where = {
+    productId,
+    ...(query.type ? { type: query.type } : {}),
+  };
+
+  const [movements, total] = await prisma.$transaction([
+    prisma.stockMovement.findMany({
+      where,
+      orderBy: {
+        createdAt: 'desc',
+      },
+      skip: (query.page - 1) * query.pageSize,
+      take: query.pageSize,
+    }),
+    prisma.stockMovement.count({ where }),
+  ]);
+
+  return {
+    data: movements.map(serializeStockMovement),
+    meta: {
+      page: query.page,
+      pageSize: query.pageSize,
+      total,
+      totalPages: Math.ceil(total / query.pageSize),
+    },
+  };
+}
+
 function serializeProduct(product: {
   id: string;
   name: string;
@@ -124,6 +165,28 @@ function serializeProduct(product: {
     lowStockThreshold: product.lowStockThreshold,
     createdAt: product.createdAt.toISOString(),
     updatedAt: product.updatedAt.toISOString(),
+  };
+}
+
+function serializeStockMovement(movement: {
+  id: string;
+  type: 'RECEIVING' | 'SHIPMENT' | 'ADJUSTMENT';
+  quantityChange: number;
+  quantityBefore: number;
+  quantityAfter: number;
+  reason: string;
+  note: string | null;
+  createdAt: Date;
+}): StockMovementDto {
+  return {
+    id: movement.id,
+    type: movement.type,
+    quantityChange: movement.quantityChange,
+    quantityBefore: movement.quantityBefore,
+    quantityAfter: movement.quantityAfter,
+    reason: movement.reason,
+    note: movement.note,
+    createdAt: movement.createdAt.toISOString(),
   };
 }
 
