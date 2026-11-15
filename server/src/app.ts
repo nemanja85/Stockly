@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import { corsOptions } from './config/cors.ts';
+import { inventoryRouter } from './features/inventory/inventory.routes.ts';
 import { productsRouter } from './features/products/products.routes.ts';
 import { prisma } from './lib/prisma.ts';
 import { errorHandler } from './middleware/error-handler.ts';
@@ -49,6 +50,8 @@ app.use((_request, response) => {
     },
   });
 });
+
+app.use('/api/inventory', inventoryRouter);
 
 app.use(errorHandler);
 

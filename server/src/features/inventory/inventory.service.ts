@@ -1,5 +1,5 @@
 import { prisma } from '../../lib/prisma.ts';
-import type { InventorySummaryDto } from './types.ts';
+import type { InventorySummaryDto } from '../products/types.ts';
 
 export async function getInventorySummary(): Promise<InventorySummaryDto> {
   const [productAggregate, lowStockCount, outOfStockCount] =

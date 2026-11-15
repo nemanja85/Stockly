@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import {
-  getInventorySummary as getInventorySummaryRecord
+    getInventorySummary as getInventorySummaryRecord
 } from './inventory.service.ts';
 
 export async function getInventorySummary(
