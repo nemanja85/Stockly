@@ -44,3 +44,15 @@ export type StockMovementListResponse = {
     totalPages: number;
   };
 };
+
+export type InventorySummaryDto = {
+  totalProducts: number;
+  totalQuantity: number;
+  totalValue: number;
+  lowStockCount: number;
+  outOfStockCount: number;
+};
+
+export type InventorySummaryResponse = {
+  data: InventorySummaryDto;
+};
