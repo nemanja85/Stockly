@@ -91,8 +91,29 @@ export const createStockAdjustmentSchema = z.object({
     .transform((value) => (value ? value : undefined)),
 });
 
+export const stockMovementListQuerySchema = z.object({
+  type: z
+    .enum(['RECEIVING', 'SHIPMENT', 'ADJUSTMENT'])
+    .optional(),
+  page: z.coerce
+    .number()
+    .int('Page must be an integer.')
+    .min(1, 'Page must be at least 1.')
+    .default(1),
+  pageSize: z.coerce
+    .number()
+    .int('Page size must be an integer.')
+    .min(1, 'Page size must be at least 1.')
+    .max(100, 'Page size must be at most 100.')
+    .default(20),
+});
+
 export type CreateStockAdjustmentInput = z.infer<
   typeof createStockAdjustmentSchema
+>;
+
+export type StockMovementListQuery = z.infer<
+  typeof stockMovementListQuerySchema
 >;
 
 export type CreateProductInput = z.infer<typeof createProductSchema>;

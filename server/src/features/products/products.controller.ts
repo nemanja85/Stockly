@@ -1,16 +1,20 @@
 import type { Request, Response } from 'express';
+import type { ParsedQs } from 'qs';
 import {
   createProductRecord,
   createStockAdjustmentRecord,
   getProductRecord,
   listProducts,
+  listStockMovements,
   updateProductRecord,
 } from './products.service.ts';
-import type {
-  CreateProductInput,
-  CreateStockAdjustmentInput,
-  ProductListQuery,
-  UpdateProductInput,
+import {
+  type CreateProductInput,
+  type CreateStockAdjustmentInput,
+  type ProductListQuery,
+  type StockMovementListQuery,
+  stockMovementListQuerySchema,
+  type UpdateProductInput
 } from './validation.ts';
 
 export async function getProducts(
@@ -58,6 +62,23 @@ export async function updateProduct(
   response.status(200).json({
     data: product,
   });
+}
+
+
+export async function getStockMovements(
+  request: Request,
+  response: Response,
+): Promise<void> {
+  const query = stockMovementListQuerySchema.parse(
+    request.query,
+  ) as StockMovementListQuery;
+
+  const result = await listStockMovements(
+    request.params.productId as string,
+    query,
+  );
+
+  response.status(200).json(result);
 }
 
 export async function createStockAdjustment(
