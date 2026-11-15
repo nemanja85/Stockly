@@ -55,6 +55,10 @@ export const productListQuerySchema = z.object({
 
   sortDirection: z.enum(['asc', 'desc']).default('desc'),
 
+  stockStatus: z
+    .enum(['LOW_STOCK', 'OUT_OF_STOCK'])
+    .optional(),
+
   page: z.coerce
     .number()
     .int('Page must be an integer.')

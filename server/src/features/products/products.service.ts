@@ -4,9 +4,9 @@ import {
 import { ApiError } from '../../lib/api-error.ts';
 import { prisma } from '../../lib/prisma.ts';
 import type {
-  InventorySummaryDto,
   ProductDto,
   ProductListResponse,
+  ProductStockStatus,
   StockMovementDto,
   StockMovementListResponse
 } from './types.ts';
@@ -25,6 +25,17 @@ export async function listProducts(
   const { search, sortBy, sortDirection, page, pageSize } = query;
 
   const where: Prisma.ProductWhereInput = {};
+
+  if (query.stockStatus === 'LOW_STOCK') {
+    where.quantity = {
+      gt: 0,
+      lte: prisma.product.fields.lowStockThreshold,
+    };
+  }
+
+  if (query.stockStatus === 'OUT_OF_STOCK') {
+    where.quantity = 0;
+  }
 
   if (search) {
     where.OR = [
@@ -145,6 +156,21 @@ export async function listStockMovements(
   };
 }
 
+function getProductStockStatus(product: {
+  quantity: number;
+  lowStockThreshold: number;
+}): ProductStockStatus {
+  if (product.quantity === 0) {
+    return 'OUT_OF_STOCK';
+  }
+
+  if (product.quantity <= product.lowStockThreshold) {
+    return 'LOW_STOCK';
+  }
+
+  return 'IN_STOCK';
+}
+
 function serializeProduct(product: {
   id: string;
   name: string;
@@ -161,9 +187,10 @@ function serializeProduct(product: {
     name: product.name,
     sku: product.sku,
     category: product.category,
-    price: Number(product.price),
+    price: Number(product.price.toString()),
     quantity: product.quantity,
     lowStockThreshold: product.lowStockThreshold,
+    stockStatus: getProductStockStatus(product),
     createdAt: product.createdAt.toISOString(),
     updatedAt: product.updatedAt.toISOString(),
   };
@@ -288,5 +315,3 @@ export async function getProductRecord(
 
   return serializeProduct(product);
 }
-
-
