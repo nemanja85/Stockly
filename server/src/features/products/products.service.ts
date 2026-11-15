@@ -4,6 +4,7 @@ import {
 import { ApiError } from '../../lib/api-error.ts';
 import { prisma } from '../../lib/prisma.ts';
 import type {
+  InventorySummaryDto,
   ProductDto,
   ProductListResponse,
   StockMovementDto,
@@ -287,3 +288,5 @@ export async function getProductRecord(
 
   return serializeProduct(product);
 }
+
+
