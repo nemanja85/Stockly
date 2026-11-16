@@ -3,6 +3,7 @@ import express from 'express';
 import { corsOptions } from './config/cors.ts';
 import { inventoryRouter } from './features/inventory/inventory.routes.ts';
 import { productsRouter } from './features/products/products.routes.ts';
+import { usersRouter } from './features/users/users.routes.ts';
 import { prisma } from './lib/prisma.ts';
 import { errorHandler } from './middleware/error-handler.ts';
 
@@ -42,6 +43,10 @@ app.get('/api/health', async (_request, response) => {
 
 app.use('/api/products', productsRouter);
 
+app.use('/api/inventory', inventoryRouter);
+
+app.use('/api/users', usersRouter)
+
 app.use((_request, response) => {
   response.status(404).json({
     error: {
@@ -50,8 +55,6 @@ app.use((_request, response) => {
     },
   });
 });
-
-app.use('/api/inventory', inventoryRouter);
 
 app.use(errorHandler);
 

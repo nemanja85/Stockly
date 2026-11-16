@@ -3,7 +3,7 @@ import type { ZodType } from 'zod';
 
 import { ApiError } from '../lib/api-error.ts';
 
-export function validateQuery<TSchema extends ZodType>(
+export function validateBody<TSchema extends ZodType>(
   schema: TSchema,
 ) {
   return (
