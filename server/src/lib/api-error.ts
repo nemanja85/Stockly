@@ -2,7 +2,8 @@ export type ApiErrorCode =
   | 'VALIDATION_ERROR'
   | 'NOT_FOUND'
   | 'CONFLICT'
-  | 'INTERNAL_SERVER_ERROR';
+  | 'INTERNAL_SERVER_ERROR'
+  | 'UNAUTHORIZED';
 
 export type ApiErrorBody = {
   error: {
@@ -36,6 +37,10 @@ export class ApiError extends Error {
 
   static conflict(message = 'Resource already exists.'): ApiError {
     return new ApiError(409, 'CONFLICT', message);
+  }
+
+  static unauthorized(message = 'Unauthorized.'): ApiError {
+    return new ApiError(401, 'UNAUTHORIZED', message);
   }
 
   static validation(
