@@ -13,3 +13,10 @@ export async function login(
     data: result,
   });
 }
+
+export function logout(
+  _request: Request,
+  response: Response,
+): void {
+  response.status(204).end();
+}
