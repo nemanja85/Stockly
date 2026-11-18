@@ -1,0 +1,52 @@
+import type {
+  ApiErrorResponse,
+  LoginInput,
+  LoginResponse,
+  LoginResult,
+} from './types';
+
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000'
+).replace(/\/+$/, '');
+
+async function createRequestError(
+  response: Response,
+  fallbackMessage: string,
+): Promise<Error> {
+  try {
+    const result = (await response.json()) as ApiErrorResponse;
+
+    return new Error(result.error?.message || fallbackMessage);
+  } catch {
+    return new Error(fallbackMessage);
+  }
+}
+
+export async function login(input: LoginInput): Promise<LoginResult> {
+  const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(input),
+  });
+
+  if (!response.ok) {
+    throw await createRequestError(response, 'Unable to log in.');
+  }
+
+  const result = (await response.json()) as LoginResponse;
+
+  return result.data;
+}
+
+export async function logout(): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/api/auth/logout`, {
+    method: 'POST',
+  });
+
+  if (!response.ok) {
+    throw await createRequestError(response, 'Unable to log out.');
+  }
+
+}
