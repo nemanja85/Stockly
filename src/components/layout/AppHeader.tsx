@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '../Button';
 import { AppNavigation } from './AppNavigation';
 import { ThemeToggle } from './ThemeToggle';
+import { UserMenu } from './UserMenu';
 
 export function AppHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -64,6 +65,8 @@ export function AppHeader() {
               />
             </svg>
           </Button>
+
+          <UserMenu />
         </div>
       </div>
 
