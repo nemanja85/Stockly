@@ -17,7 +17,10 @@ export const createUserSchema = z.object({
   password: z
     .string()
     .min(8, 'Password must contain at least 8 characters.')
-    .max(72, 'Password must contain at most 72 characters.'),
+    .refine(
+      (value) => Buffer.byteLength(value, 'utf8') <= 72,
+      'Password must not exceed 72 bytes.',
+    ),
 });
 
 export type CreateUserInput = z.infer<typeof createUserSchema>;
