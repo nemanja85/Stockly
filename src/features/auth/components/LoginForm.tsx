@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 
 import { Button } from '../../../components/Button';
 import { FormField } from '../../../components/FormField';
@@ -95,6 +95,15 @@ export function LoginForm() {
       >
         Log in
       </Button>
+      <p className="text-center text-sm text-slate-600 dark:text-slate-400">
+        Don&apos;t have an account?{' '}
+        <Link
+          to="/register"
+          className="rounded font-medium text-blue-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-blue-400"
+        >
+          Create account
+        </Link>
+      </p>
     </form>
   );
 }

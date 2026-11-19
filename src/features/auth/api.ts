@@ -3,6 +3,7 @@ import type {
   LoginInput,
   LoginResponse,
   LoginResult,
+  RegisterInput,
 } from './types';
 
 const API_BASE_URL = (
@@ -49,4 +50,21 @@ export async function logout(): Promise<void> {
     throw await createRequestError(response, 'Unable to log out.');
   }
 
+}
+
+export async function register(data: RegisterInput): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/api/register`,{
+    method: 'POST',
+    headers: {
+      'Content-type': 'application/type',
+    },
+    body: JSON.stringify(data),
+  });
+
+  if(!response.ok) {
+    throw await createRequestError(
+      response,
+      'Unable to create your account',
+    )
+  }
 }
