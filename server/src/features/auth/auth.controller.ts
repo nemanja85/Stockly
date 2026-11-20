@@ -1,25 +1,40 @@
 import type { Request, Response } from 'express';
 
-import { loginUser, validateSession } from './auth.service.ts';
-import type { LoginInput } from './validation.ts';
+import {
+  sessionCookieName,
+  sessionCookieOptions,
+} from '../../config/session.ts';
 import { ApiError } from '../../lib/api-error.ts';
+import { verifyAccessToken } from '../../lib/jwt.ts';
+import {
+  loginUser,
+  validateSession,
+} from './auth.service.ts';
+import type { LoginInput } from './validation.ts';
 
 export async function login(
   request: Request<unknown, unknown, LoginInput>,
   response: Response,
 ): Promise<void> {
+  response.setHeader('Cache-Control', 'no-store');
+
   const result = await loginUser(request.body);
+  const payload = verifyAccessToken(result.accessToken);
+
+  response.cookie(
+    sessionCookieName,
+    result.accessToken,
+    {
+      ...sessionCookieOptions,
+      expires: new Date(payload.exp * 1_000),
+    },
+  );
 
   response.status(200).json({
-    data: result,
+    data: {
+      user: result.user,
+    },
   });
-}
-
-export function logout(
-  _request: Request,
-  response: Response,
-): void {
-  response.status(204).end();
 }
 
 export async function getSession(
@@ -28,13 +43,9 @@ export async function getSession(
 ): Promise<void> {
   response.setHeader('Cache-Control', 'no-store');
 
-  const authorization = request.get('Authorization');
-  const match = authorization?.match(/^Bearer[ \t]+(\S+)$/i);
-  const token = match?.[1];
+  const token: unknown = request.cookies?.[sessionCookieName];
 
-  if (!token) {
-    response.setHeader('WWW-Authenticate', 'Bearer');
-
+  if (typeof token !== 'string' || token.length === 0) {
     throw ApiError.unauthorized('Authentication required.');
   }
 
@@ -43,4 +54,18 @@ export async function getSession(
   response.status(200).json({
     data: session,
   });
+}
+
+export function logout(
+  _request: Request,
+  response: Response,
+): void {
+  response.setHeader('Cache-Control', 'no-store');
+
+  response.clearCookie(
+    sessionCookieName,
+    sessionCookieOptions,
+  );
+
+  response.status(204).end();
 }

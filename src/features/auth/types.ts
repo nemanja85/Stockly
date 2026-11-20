@@ -1,5 +1,13 @@
 export type UserRole = 'USER' | 'ADMIN';
 
+export type ApiErrorResponse = {
+  error: {
+    code: string;
+    message: string;
+    details?: unknown;
+  };
+}
+
 export type AuthUser = {
   id: string;
   name: string;
@@ -14,19 +22,10 @@ export type LoginInput = {
 
 export type LoginResult = {
   user: AuthUser;
-  accessToken: string;
 }
 
 export type LoginResponse = {
   data: LoginResult;
-}
-
-export type ApiErrorResponse = {
-  error: {
-    code: string;
-    message: string;
-    details?: unknown;
-  };
 }
 
 export type RegisterInput = {
@@ -43,3 +42,5 @@ export type AuthSession = {
 export type SessionResponse = {
   data: AuthSession
 }
+
+

@@ -15,8 +15,12 @@ export function LogoutButton() {
       return;
     }
 
+  try {
     await logout();
-
+  } catch {
+    return;
+  }
+  
     await navigate({
       to: '/login',
       replace: true,

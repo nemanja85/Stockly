@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 import {
+  getSession,
   login as loginRequest,
   logout as logoutRequest,
 } from '../features/auth/api';
@@ -11,54 +12,77 @@ import type {
 
 interface AuthState {
   user: AuthUser | null;
-  accessToken: string | null;
+  isInitialized: boolean;
   isLoggingIn: boolean;
   isLoggingOut: boolean;
   error: string | null;
 
+  checkSession: () => Promise<void>;
   login: (input: LoginInput) => Promise<void>;
   logout: () => Promise<void>;
   clearError: () => void;
 }
 
+let sessionRequest: Promise<void> | null = null;
+
 export const useAuthStore = create<AuthState>()((set, get) => ({
   user: null,
-  accessToken: null,
+  isInitialized: false,
   isLoggingIn: false,
   isLoggingOut: false,
   error: null,
+
+  checkSession: async () => {
+    if (get().isInitialized) {
+      return;
+    }
+
+    if (!sessionRequest) {
+      sessionRequest = (async () => {
+        try {
+          const session = await getSession();
+
+          set({
+            user: session?.user ?? null,
+            isInitialized: true,
+          });
+        } finally {
+          sessionRequest = null;
+        }
+      })();
+    }
+
+    await sessionRequest;
+  },
 
   login: async (input) => {
     if (get().isLoggingIn || get().isLoggingOut) {
       throw new Error('An authentication request is already in progress.');
     }
 
-    set({
-      isLoggingIn: true,
-      error: null,
-    });
+    set({ isLoggingIn: true, error: null });
 
     try {
+      if (sessionRequest) {
+        await sessionRequest.catch(() => undefined);
+      }
+
       const result = await loginRequest(input);
 
       set({
         user: result.user,
-        accessToken: result.accessToken,
-        isLoggingIn: false,
+        isInitialized: true,
         error: null,
       });
     } catch (error) {
       const message =
         error instanceof Error ? error.message : 'Unable to log in.';
 
-      set({
-        user: null,
-        accessToken: null,
-        isLoggingIn: false,
-        error: message,
-      });
+      set({ error: message });
 
       throw new Error(message);
+    } finally {
+      set({ isLoggingIn: false });
     }
   },
 
@@ -67,23 +91,29 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
       throw new Error('An authentication request is already in progress.');
     }
 
-    set({
-      isLoggingOut: true,
-      error: null,
-    });
+    set({ isLoggingOut: true, error: null });
 
     try {
+      if (sessionRequest) {
+        await sessionRequest.catch(() => undefined);
+      }
+
       await logoutRequest();
-    } catch (error) {
-      console.warn('Logout request failed.', error);
-    } finally {
+
       set({
         user: null,
-        accessToken: null,
-        isLoggingIn: false,
-        isLoggingOut: false,
+        isInitialized: true,
         error: null,
       });
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'Unable to log out.';
+
+      set({ error: message });
+
+      throw new Error(message);
+    } finally {
+      set({ isLoggingOut: false });
     }
   },
 

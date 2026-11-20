@@ -5,7 +5,7 @@ import type {
   LoginResponse,
   LoginResult,
   RegisterInput,
-  SessionResponse,
+  SessionResponse
 } from './types';
 
 const API_BASE_URL = (
@@ -25,9 +25,12 @@ async function createRequestError(
   }
 }
 
-export async function login(input: LoginInput): Promise<LoginResult> {
+export async function login(
+  input: LoginInput,
+): Promise<LoginResult> {
   const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
     method: 'POST',
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
     },
@@ -43,15 +46,37 @@ export async function login(input: LoginInput): Promise<LoginResult> {
   return result.data;
 }
 
+export async function getSession(): Promise<AuthSession | null> {
+  const response = await fetch(`${API_BASE_URL}/api/auth/session`, {
+    credentials: 'include',
+    cache: 'no-store',
+  });
+
+  if (response.status === 401) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw await createRequestError(
+      response,
+      'Unable to validate your session.',
+    );
+  }
+
+  const result = (await response.json()) as SessionResponse;
+
+  return result.data;
+}
+
 export async function logout(): Promise<void> {
   const response = await fetch(`${API_BASE_URL}/api/auth/logout`, {
     method: 'POST',
+    credentials: 'include',
   });
 
   if (!response.ok) {
     throw await createRequestError(response, 'Unable to log out.');
   }
-
 }
 
 export async function register(data: RegisterInput): Promise<void> {
@@ -71,29 +96,3 @@ export async function register(data: RegisterInput): Promise<void> {
   }
 }
 
-export async function getSession(
-  accessToken: string,
-): Promise<AuthSession | null> {
-  const response = await fetch(`${API_BASE_URL}/api/auth/session`, {
-    method: 'GET',
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-    cache: 'no-store',
-  });
-
-  if (response.status === 401) {
-    return null;
-  }
-
-  if (!response.ok) {
-    throw await createRequestError(
-      response,
-      'Unable to validate your session.',
-    );
-  }
-
-  const result = (await response.json()) as SessionResponse;
-
-  return result.data;
-}
