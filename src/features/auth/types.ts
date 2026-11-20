@@ -34,3 +34,12 @@ export type RegisterInput = {
   email: string;
   password: string;
 }
+
+export type AuthSession = {
+  user: AuthUser;
+  expiredAt: string;
+}
+
+export type SessionResponse = {
+  data: AuthSession
+}

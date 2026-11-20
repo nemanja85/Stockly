@@ -1,9 +1,11 @@
 import type {
   ApiErrorResponse,
+  AuthSession,
   LoginInput,
   LoginResponse,
   LoginResult,
   RegisterInput,
+  SessionResponse,
 } from './types';
 
 const API_BASE_URL = (
@@ -67,4 +69,31 @@ export async function register(data: RegisterInput): Promise<void> {
       'Unable to create your account',
     )
   }
+}
+
+export async function getSession(
+  accessToken: string,
+): Promise<AuthSession | null> {
+  const response = await fetch(`${API_BASE_URL}/api/auth/session`, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+    cache: 'no-store',
+  });
+
+  if (response.status === 401) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw await createRequestError(
+      response,
+      'Unable to validate your session.',
+    );
+  }
+
+  const result = (await response.json()) as SessionResponse;
+
+  return result.data;
 }
