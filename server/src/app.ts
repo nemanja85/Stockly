@@ -1,3 +1,4 @@
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import { corsOptions } from './config/cors.ts';
@@ -7,12 +8,19 @@ import { productsRouter } from './features/products/products.routes.ts';
 import { usersRouter } from './features/users/users.routes.ts';
 import { prisma } from './lib/prisma.ts';
 import { errorHandler } from './middleware/error-handler.ts';
+import { requireTrustedOrigin } from './middleware/require-trusted-origin.ts';
 
 const app = express();
 
 app.disable('x-powered-by');
 
 app.use(cors(corsOptions));
+
+app.use(requireTrustedOrigin);
+
+app.use(express.json({ limit: '1mb' }));
+
+app.use(cookieParser());
 
 app.use(express.json({ limit: '1mb' }));
 
