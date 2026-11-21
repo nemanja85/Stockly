@@ -4,7 +4,9 @@ const API_URL =
   import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api';
 
 export async function fetchProducts(): Promise<Product[]> {
-  const response = await fetch(`${API_URL}/products`);
+  const response = await fetch(`${API_URL}/products`, {
+    credentials: 'include',
+  });
 
   if (!response.ok) {
     throw new Error('Failed to fetch products');
@@ -15,7 +17,9 @@ export async function fetchProducts(): Promise<Product[]> {
 
 export async function fetchProduct(productId: string): Promise<Product> {
   const response = await fetch(
-    `${API_URL}/products/${encodeURIComponent(productId)}`,
+    `${API_URL}/products/${encodeURIComponent(productId)}`, {
+      credentials: 'include',
+    }
   );
 
   if (!response.ok) {
@@ -30,6 +34,7 @@ export async function createProduct(
 ): Promise<Product> {
   const response = await fetch(`${API_URL}/products`, {
     method: 'POST',
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
     },
@@ -52,6 +57,7 @@ export async function updateProductStock(input: {
     `${API_URL}/products/${encodeURIComponent(input.productId)}/stock`,
     {
       method: 'PATCH',
+      credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
       },
