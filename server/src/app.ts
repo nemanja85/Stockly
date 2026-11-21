@@ -8,6 +8,7 @@ import { productsRouter } from './features/products/products.routes.ts';
 import { usersRouter } from './features/users/users.routes.ts';
 import { prisma } from './lib/prisma.ts';
 import { errorHandler } from './middleware/error-handler.ts';
+import { requireAuth } from './middleware/require-auth.ts';
 import { requireTrustedOrigin } from './middleware/require-trusted-origin.ts';
 
 const app = express();
@@ -17,8 +18,6 @@ app.disable('x-powered-by');
 app.use(cors(corsOptions));
 
 app.use(requireTrustedOrigin);
-
-app.use(express.json({ limit: '1mb' }));
 
 app.use(cookieParser());
 
@@ -50,9 +49,9 @@ app.get('/api/health', async (_request, response) => {
   }
 });
 
-app.use('/api/products', productsRouter);
+app.use('/api/products', requireAuth , productsRouter);
 
-app.use('/api/inventory', inventoryRouter);
+app.use('/api/inventory', requireAuth , inventoryRouter);
 
 app.use('/api/users', usersRouter)
 

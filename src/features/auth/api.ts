@@ -84,6 +84,7 @@ export async function register(data: RegisterInput): Promise<void> {
     method: 'POST',
     headers: {
       'Content-type': 'application/type',
+      credentials: 'include',
     },
     body: JSON.stringify(data),
   });
