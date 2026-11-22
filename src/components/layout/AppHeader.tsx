@@ -1,5 +1,6 @@
 import { Link, useRouterState } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
+import { useAuthStore } from '../../stores/auth-store';
 import { Button } from '../Button';
 import { AppNavigation } from './AppNavigation';
 import { ThemeToggle } from './ThemeToggle';
@@ -11,6 +12,9 @@ export function AppHeader() {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
+
+  const user = useAuthStore((state) => state.user);
+  const canCreateProduct = user?.role === 'ADMIN';
 
   useEffect(() => {
     setMenuOpen(false);
@@ -30,14 +34,15 @@ export function AppHeader() {
         <AppNavigation className="hidden items-center gap-2 md:flex" />
 
         <div className="flex items-center gap-2">
-          <Link
-            to="/products/new"
-            onClick={() => setMenuOpen(false)}
-            className="inline-flex min-h-10 items-center justify-center rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:bg-blue-600 dark:hover:bg-blue-500 dark:focus-visible:ring-offset-slate-900 sm:px-4"
-          >
-            Add product
-          </Link>
-
+          {canCreateProduct && (
+            <Link
+              to="/products/new"
+              onClick={() => setMenuOpen(false)}
+              className="inline-flex min-h-10 items-center justify-center rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:bg-blue-600 dark:hover:bg-blue-500 dark:focus-visible:ring-offset-slate-900 sm:px-4"
+            >
+              Add product
+            </Link>
+          )}
           <ThemeToggle />
 
           <Button
