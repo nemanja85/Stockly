@@ -11,11 +11,11 @@ import {
     type SortingState,
 } from '@tanstack/react-table';
 import { useState } from 'react';
-import { Button } from '../../components/Button';
-import { fetchProducts } from '../../features/products/api';
-import type { Product } from '../../features/types';
+import { Button } from '../../../components/Button';
+import { fetchProducts } from '../../../features/products/api';
+import type { Product } from '../../../features/types';
 
-export const Route = createFileRoute('/products/')({
+export const Route = createFileRoute('/_protected/products/')({
   component: ProductsPage,
 });
 

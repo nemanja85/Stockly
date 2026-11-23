@@ -1,11 +1,11 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
+import { createFileRoute } from '@tanstack/react-router';
 
-import { Button } from '../components/Button';
-import { fetchProducts } from '../features/products/api';
-import { StockTable } from '../features/stock/StockTable';
+import { Button } from '../../components/Button';
+import { fetchProducts } from '../../features/products/api';
+import { StockTable } from '../../features/stock/StockTable';
 
-export const Route = createFileRoute('/stock')({
+export const Route = createFileRoute('/_protected/stock')({
   component: StockPage,
 });
 
@@ -37,13 +37,6 @@ function StockPage() {
           <Button variant="secondary" onClick={() => void refetch()} isLoading={isFetching} loadingText="Refreshing…">
             Refresh
           </Button>
-
-          <Link
-            to="/products/new"
-            className="inline-flex min-h-10 items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
-          >
-            Add product
-          </Link>
         </div>
       </div>
 

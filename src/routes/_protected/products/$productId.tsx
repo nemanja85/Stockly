@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { fetchProduct } from '../../features/products/api';
+import { fetchProduct } from '../../../features/products/api';
 
-export const Route = createFileRoute('/products/$productId')({
+export const Route = createFileRoute('/_protected/products/$productId')({
   component: ProductDetailsPage,
 });
 

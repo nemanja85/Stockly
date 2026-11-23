@@ -10,16 +10,21 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ProtectedRouteImport } from './routes/_protected'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
-import { Route as StockRouteImport } from './routes/stock'
-import { Route as ProductsIndexRouteImport } from './routes/products/index'
-import { Route as ProductsProductIdRouteImport } from './routes/products/$productId'
-import { Route as ProductsNewRouteImport } from './routes/products/new'
+import { Route as ProtectedStockRouteImport } from './routes/_protected/stock'
+import { Route as ProtectedProductsIndexRouteImport } from './routes/_protected/products/index'
+import { Route as ProtectedProductsProductIdRouteImport } from './routes/_protected/products/$productId'
+import { Route as ProtectedProductsNewRouteImport } from './routes/_protected/products/new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProtectedRoute = ProtectedRouteImport.update({
+  id: '/_protected',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -32,54 +37,56 @@ const RegisterRoute = RegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StockRoute = StockRouteImport.update({
+const ProtectedStockRoute = ProtectedStockRouteImport.update({
   id: '/stock',
   path: '/stock',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => ProtectedRoute,
 } as any)
-const ProductsIndexRoute = ProductsIndexRouteImport.update({
+const ProtectedProductsIndexRoute = ProtectedProductsIndexRouteImport.update({
   id: '/products/',
   path: '/products/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => ProtectedRoute,
 } as any)
-const ProductsProductIdRoute = ProductsProductIdRouteImport.update({
-  id: '/products/$productId',
-  path: '/products/$productId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProductsNewRoute = ProductsNewRouteImport.update({
+const ProtectedProductsProductIdRoute =
+  ProtectedProductsProductIdRouteImport.update({
+    id: '/products/$productId',
+    path: '/products/$productId',
+    getParentRoute: () => ProtectedRoute,
+  } as any)
+const ProtectedProductsNewRoute = ProtectedProductsNewRouteImport.update({
   id: '/products/new',
   path: '/products/new',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => ProtectedRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
-  '/stock': typeof StockRoute
-  '/products/$productId': typeof ProductsProductIdRoute
-  '/products/new': typeof ProductsNewRoute
-  '/products/': typeof ProductsIndexRoute
+  '/stock': typeof ProtectedStockRoute
+  '/products/$productId': typeof ProtectedProductsProductIdRoute
+  '/products/new': typeof ProtectedProductsNewRoute
+  '/products/': typeof ProtectedProductsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
-  '/stock': typeof StockRoute
-  '/products/$productId': typeof ProductsProductIdRoute
-  '/products/new': typeof ProductsNewRoute
-  '/products': typeof ProductsIndexRoute
+  '/stock': typeof ProtectedStockRoute
+  '/products/$productId': typeof ProtectedProductsProductIdRoute
+  '/products/new': typeof ProtectedProductsNewRoute
+  '/products': typeof ProtectedProductsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_protected': typeof ProtectedRouteWithChildren
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
-  '/stock': typeof StockRoute
-  '/products/$productId': typeof ProductsProductIdRoute
-  '/products/new': typeof ProductsNewRoute
-  '/products/': typeof ProductsIndexRoute
+  '/_protected/stock': typeof ProtectedStockRoute
+  '/_protected/products/$productId': typeof ProtectedProductsProductIdRoute
+  '/_protected/products/new': typeof ProtectedProductsNewRoute
+  '/_protected/products/': typeof ProtectedProductsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -103,22 +110,20 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/_protected'
     | '/login'
     | '/register'
-    | '/stock'
-    | '/products/$productId'
-    | '/products/new'
-    | '/products/'
+    | '/_protected/stock'
+    | '/_protected/products/$productId'
+    | '/_protected/products/new'
+    | '/_protected/products/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ProtectedRoute: typeof ProtectedRouteWithChildren
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
-  StockRoute: typeof StockRoute
-  ProductsProductIdRoute: typeof ProductsProductIdRoute
-  ProductsNewRoute: typeof ProductsNewRoute
-  ProductsIndexRoute: typeof ProductsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -128,6 +133,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_protected': {
+      id: '/_protected'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof ProtectedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -144,45 +156,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/stock': {
-      id: '/stock'
+    '/_protected/stock': {
+      id: '/_protected/stock'
       path: '/stock'
       fullPath: '/stock'
-      preLoaderRoute: typeof StockRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof ProtectedStockRouteImport
+      parentRoute: typeof ProtectedRoute
     }
-    '/products/': {
-      id: '/products/'
+    '/_protected/products/': {
+      id: '/_protected/products/'
       path: '/products'
       fullPath: '/products/'
-      preLoaderRoute: typeof ProductsIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof ProtectedProductsIndexRouteImport
+      parentRoute: typeof ProtectedRoute
     }
-    '/products/$productId': {
-      id: '/products/$productId'
+    '/_protected/products/$productId': {
+      id: '/_protected/products/$productId'
       path: '/products/$productId'
       fullPath: '/products/$productId'
-      preLoaderRoute: typeof ProductsProductIdRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof ProtectedProductsProductIdRouteImport
+      parentRoute: typeof ProtectedRoute
     }
-    '/products/new': {
-      id: '/products/new'
+    '/_protected/products/new': {
+      id: '/_protected/products/new'
       path: '/products/new'
       fullPath: '/products/new'
-      preLoaderRoute: typeof ProductsNewRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof ProtectedProductsNewRouteImport
+      parentRoute: typeof ProtectedRoute
     }
   }
 }
 
+interface ProtectedRouteChildren {
+  ProtectedStockRoute: typeof ProtectedStockRoute
+  ProtectedProductsProductIdRoute: typeof ProtectedProductsProductIdRoute
+  ProtectedProductsNewRoute: typeof ProtectedProductsNewRoute
+  ProtectedProductsIndexRoute: typeof ProtectedProductsIndexRoute
+}
+
+const ProtectedRouteChildren: ProtectedRouteChildren = {
+  ProtectedStockRoute: ProtectedStockRoute,
+  ProtectedProductsProductIdRoute: ProtectedProductsProductIdRoute,
+  ProtectedProductsNewRoute: ProtectedProductsNewRoute,
+  ProtectedProductsIndexRoute: ProtectedProductsIndexRoute,
+}
+
+const ProtectedRouteWithChildren = ProtectedRoute._addFileChildren(
+  ProtectedRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ProtectedRoute: ProtectedRouteWithChildren,
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
-  StockRoute: StockRoute,
-  ProductsProductIdRoute: ProductsProductIdRoute,
-  ProductsNewRoute: ProductsNewRoute,
-  ProductsIndexRoute: ProductsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
