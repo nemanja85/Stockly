@@ -1,11 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
-import { Button } from '../../components/Button';
-import { FormField } from '../../components/FormField';
-import { createProduct } from '../../features/products/api';
+import { Button } from '../../../components/Button';
+import { FormField } from '../../../components/FormField';
+import { createProduct } from '../../../features/products/api';
 
-export const Route = createFileRoute('/products/new')({
+export const Route = createFileRoute('/_protected/products/new')({
   component: NewProductPage,
 });
 
