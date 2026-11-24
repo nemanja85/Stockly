@@ -80,11 +80,10 @@ export async function logout(): Promise<void> {
 }
 
 export async function register(data: RegisterInput): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/api/register`,{
+  const response = await fetch(`${API_BASE_URL}/api/users`,{
     method: 'POST',
     headers: {
-      'Content-type': 'application/type',
-      credentials: 'include',
+      'Content-Type': 'application/json',
     },
     body: JSON.stringify(data),
   });

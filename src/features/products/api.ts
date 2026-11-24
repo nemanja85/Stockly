@@ -11,8 +11,9 @@ export async function fetchProducts(): Promise<Product[]> {
   if (!response.ok) {
     throw new Error('Failed to fetch products');
   }
+  const paylod: { data: Product[] } = await response.json();
 
-  return response.json();
+  return paylod.data
 }
 
 export async function fetchProduct(productId: string): Promise<Product> {
