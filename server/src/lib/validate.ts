@@ -33,17 +33,6 @@ export function validateQuery<T>(schema: ZodType<T>) {
     response: Response,
     next: NextFunction,
   ) => {
-    console.log('Body validation diagnostics:', {
-      method: request.method,
-      url: request.originalUrl,
-      contentType: request.get('content-type'),
-      contentLength: request.get('content-length'),
-      bodyDefined: request.body !== undefined,
-      bodyKeys:
-        request.body !== null && typeof request.body === 'object'
-          ? Object.keys(request.body)
-          : [],
-    });
     const result = schema.safeParse(request.query);
 
     if (!result.success) {
