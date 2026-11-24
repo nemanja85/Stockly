@@ -11,7 +11,7 @@ export function validateBody<TSchema extends ZodType>(
     response: Response,
     next: NextFunction,
   ): void => {
-    const result = schema.safeParse(request.query);
+    const result = schema.safeParse(request.body);
 
     if (!result.success) {
       next(
