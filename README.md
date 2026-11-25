@@ -60,7 +60,7 @@ pnpm install
  cp .env.server.example .env.server
 ```
 
-### Open .env.server and add your database connection string
+Open .env.server and add your database connection string
 
 4. **Database Setup (Prisma):**
    Run the migrations and generate the Prisma client.
