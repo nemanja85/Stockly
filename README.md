@@ -2,7 +2,7 @@
 
 A modern, full-stack inventory management application designed to help you track products, monitor stock levels, and manage inventory value with ease.
 
-## 📸 Aplication
+## 📸 See Stockly in Action
 
 |                                Products List                                |                                 Stock & Inventory                                 |
 | :-------------------------------------------------------------------------: | :-------------------------------------------------------------------------------: |
