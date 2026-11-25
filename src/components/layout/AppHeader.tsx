@@ -43,7 +43,6 @@ export function AppHeader() {
               Add product
             </Link>
           )}
-          <ThemeToggle />
 
           <Button
             variant="secondary"
@@ -72,6 +71,7 @@ export function AppHeader() {
           </Button>
 
           <UserMenu />
+          <ThemeToggle />
         </div>
       </div>
 
