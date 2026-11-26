@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
 
-import { StatCard } from '../components/StatCard';
-import { fetchProducts } from '../features/products/api';
+import { StatCard } from '../../components/StatCard';
+import { fetchProducts } from '../../features/products/api';
 
-export const Route = createFileRoute('/')({
+export const Route = createFileRoute('/_protected/')({
   component: DashboardPage,
 });
 
