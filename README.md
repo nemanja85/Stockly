@@ -4,10 +4,15 @@ A modern, full-stack inventory management application designed to help you track
 
 ## 📸 See Stockly in Action
 
-|                                Products List                                |                                 Stock & Inventory                                 |
-| :-------------------------------------------------------------------------: | :-------------------------------------------------------------------------------: |
-| <img src="./src/assets/products-list.png" alt="Products List" width="400"/> | <img src="./src/assets/stock-inventory.png" alt="Stock & Inventory" width="400"/> |
-|   _Manage your catalog, view prices, and see current stock at a glance._    |    _Track total inventory value, set low-stock thresholds, and refresh data._     |
+|                                    Dashboard                                     |                                Products List                                |
+| :------------------------------------------------------------------------------: | :-------------------------------------------------------------------------: |
+|       <img src="./src/assets/dashboard.png" alt="Dashboard" width="400"/>        | <img src="./src/assets/products-list.png" alt="Products List" width="400"/> |
+| _Get a quick overview of total products, inventory value, and low-stock alerts._ |   _Manage your catalog, view prices, and see current stock at a glance._    |
+
+|                                 Stock & Inventory                                 |
+| :-------------------------------------------------------------------------------: |
+| <img src="./src/assets/stock-inventory.png" alt="Stock & Inventory" width="400"/> |
+|    _Track total inventory value, set low-stock thresholds, and refresh data._     |
 
 ## ✨ Features
 
