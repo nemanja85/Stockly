@@ -49,7 +49,8 @@ A modern, full-stack inventory management application designed to help you track
 
 1. **Clone the repository:**
 
-```bash git clone https://github.com/your-username/stockly.git
+```bash
+git clone git@github.com:nemanja85/Stockly.git
 cd stockly
 ```
 
