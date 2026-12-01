@@ -10,7 +10,7 @@ import type {
   LoginInput,
 } from '../features/auth/types';
 
-interface AuthState {
+type AuthState = {
   user: AuthUser | null;
   isInitialized: boolean;
   isLoggingIn: boolean;

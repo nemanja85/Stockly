@@ -27,6 +27,11 @@ export const useThemeStore = create<ThemeState>()(
     }),
     {
       name: 'stockly-theme',
+      onRehydrateStorage: () => (state) => {
+        if (state) applyTheme(state.theme)
+      }
+
+
     },
   ),
 )
