@@ -95,53 +95,67 @@ Open a new terminal window and run:
 
 ```text
 stockly/
-├── prisma/                 # Database schema and seeding
-│   ├── schema.prisma       # Prisma schema definition
-│   └── seed.ts             # Database seeding script
-├── public/                 # Static assets (images, icons)
-├── server/                 # Backend Node.js application
-│   ├── dist/               # Compiled backend code
+├── prisma/                          # Database schema and seeding
+│   ├── schema.prisma                # Prisma schema definition
+│   └── seed.ts                      # Database seeding script
+├── public/                          # Static assets (images, icons)
+├── server/                          # Backend Node.js application
+│   ├── dist/                        # Compiled backend code
 │   └── src/
-│       ├── config/         # Server configuration (env, etc.)
-│       ├── features/       # Feature-based modules
+│       ├── config/                  # Server configuration (env, etc.)
+│       ├── features/                # Feature-based modules
 │       │   ├── auth/
 │       │   ├── inventory/
 │       │   ├── products/
 │       │   └── users/
-│       ├── generated/      # Prisma client output
-│       ├── lib/            # Shared utilities and helpers
+│       ├── generated/               # Prisma client output
+│       ├── lib/                     # Shared utilities and helpers
 │       │   ├── api-error.ts
 │       │   ├── jwt.ts
 │       │   ├── prisma.ts
 │       │   └── validate.ts
-│       ├── middleware/     # Express middlewares
+│       ├── middleware/               # Express middlewares
 │       │   ├── error-handler.ts
 │       │   ├── login-rate-limit.ts
 │       │   ├── require-auth.ts
 │       │   ├── require-permission.ts
 │       │   ├── require-trusted-origin.ts
 │       │   └── validation.ts
-│       ├── app.ts          # Express app setup
-│       └── index.ts        # Server entry point
-├── src/                    # Frontend React application (Vite)
-│   ├── assets/             # Static assets
-│   ├── components/         # Reusable UI components
-│   ├── features/           # Feature-based modules
-│   ├── lib/                # Shared utilities
-│   ├── routes/             # TanStack Router pages
-│   │   ├── _protected/     # Protected routes
-│   │   ├── __root.tsx      # Root layout
-│   │   ├── _protected.tsx  # Auth guard
-│   │   ├── index.tsx       # Dashboard
+│       ├── app.ts                    # Express app setup
+│       └── index.ts                  # Server entry point
+├── src/                              # Frontend React application (Vite)
+│   ├── assets/                       # Static assets
+│   ├── components/                   # Reusable UI components
+│   │   ├── Button.tsx
+│   │   ├── Button.test.tsx           # Button variants, disabled and loading tests
+│   │   ├── Input.tsx
+│   │   ├── Input.test.tsx            # Input accessibility and error tests
+│   │   ├── FormField/
+│   │   │   ├── FormField.tsx
+│   │   │   └── FormField.test.tsx    # FormField label, description and error tests
+│   │   └── ThemeToggle/
+│   │       ├── ThemeToggle.tsx
+│   │       └── ThemeToggle.test.tsx  # Theme toggle interaction tests
+│   ├── features/                     # Feature-based modules
+│   ├── lib/                          # Shared utilities
+│   ├── routes/                       # TanStack Router pages
+│   │   ├── _protected/               # Protected routes
+│   │   ├── __root.tsx                # Root layout
+│   │   ├── _protected.tsx            # Auth guard
+│   │   ├── index.tsx                 # Dashboard
 │   │   ├── login.tsx
 │   │   └── register.tsx
-│   ├── stores/             # Global state (Zustand)
+│   ├── stores/                       # Global state (Zustand)
 │   │   ├── auth-store.ts
-│   │   └── theme.ts
-│   ├── main.tsx            # App entry point
-│   └── router.ts           # Router configuration
+│   │   ├── theme.ts
+│   │   └── theme.test.ts             # Theme store and persistence tests
+│   ├── test/                         # Test setup
+│   │   └── setup.ts                  # jest-dom matchers and automatic cleanup
+│   ├── main.tsx                      # App entry point
+│   └── router.ts                     # Router configuration
 ├── package.json
-└── pnpm-workspace.yaml
+├── pnpm-workspace.yaml
+└── vite.config.ts                    # Vite and Vitest configuration (jsdom, setupFiles)
 ```
 
 ## 📄 License
