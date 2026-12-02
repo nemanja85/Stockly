@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
+import { useState, type FormEvent } from 'react';
 
 import { Button } from '../../../components/Button';
 import { FormField } from '../../../components/FormField';
@@ -83,6 +83,10 @@ export function LoginForm() {
           {error}
         </p>
       )}
+
+      <p role="status" className="sr-only">
+        {isLoggingIn ? 'Logging in…' : ''}
+      </p>
 
       <Button
         type="submit"
