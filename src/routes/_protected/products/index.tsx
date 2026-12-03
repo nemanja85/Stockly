@@ -114,7 +114,7 @@ function ProductsPage() {
 
         <Link
           to="/products/new"
-          className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500"
+          className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition animate-pulse hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500"
         >
           Add product
         </Link>
