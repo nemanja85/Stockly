@@ -21,3 +21,11 @@ export type StatCard = {
 };
 
 export type StockStatus = 'in-stock' | 'low-stock' | 'out-of-stock';
+
+export type UpdateProduct = {
+  name: string;
+  sku: string;
+  category: string;
+  price: number;
+  lowStockThreshold: number
+}

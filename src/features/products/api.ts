@@ -1,4 +1,4 @@
-import type { CreateProductInput, Product } from '../types';
+import type { CreateProductInput, Product, UpdateProduct } from '../types';
 
 const API_URL =
   import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api';
@@ -51,29 +51,51 @@ export async function createProduct(
   return response.json();
 }
 
-export async function updateProductStock(input: {
+export type UpdateProductStockInput = {
   productId: string;
-  quantity: number;
+  quantityChange: number;
   note: string;
-}): Promise<Product> {
-  const response = await fetch(
-    `${API_URL}/products/${encodeURIComponent(input.productId)}/stock`,
-    {
-      method: 'PATCH',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        quantityChange: input.quantity,
-        note: input.note,
-      }),
-    },
-  );
+};
+
+export async function updateProductStock({
+  productId,
+  quantityChange,
+  note,
+}: UpdateProductStockInput): Promise<Product> {
+  const response = await fetch(`${API_URL}/products/${encodeURIComponent(productId)}/stock`, {
+    method: 'PATCH',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ quantityChange, note }),
+  });
 
   if (!response.ok) {
-    throw new Error('Failed to update stock');
+    const body = await response.json().catch(() => null);
+
+    throw new Error(body?.message ?? 'Failed to update stock');
   }
 
-  return response.json();
+  const body = await response.json();
+
+  return body.data ?? body;
+}
+
+
+export async function updateProduct(id: string, input: UpdateProduct): Promise<Product> {
+  const response = await fetch(`${API_URL}/products/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  });
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+
+    throw new Error(body?.message ?? 'Failed to update product');
+  }
+
+  const body = await response.json();
+
+  return body.data ?? body;
 }
