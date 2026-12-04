@@ -17,6 +17,7 @@ import { Route as ProtectedStockRouteImport } from './routes/_protected/stock'
 import { Route as ProtectedProductsIndexRouteImport } from './routes/_protected/products/index'
 import { Route as ProtectedProductsProductIdRouteImport } from './routes/_protected/products/$productId'
 import { Route as ProtectedProductsNewRouteImport } from './routes/_protected/products/new'
+import { Route as ProtectedProductsProductIdEditRouteImport } from './routes/_protected/products/$productId_.edit'
 
 const ProtectedRoute = ProtectedRouteImport.update({
   id: '/_protected',
@@ -58,6 +59,12 @@ const ProtectedProductsNewRoute = ProtectedProductsNewRouteImport.update({
   path: '/products/new',
   getParentRoute: () => ProtectedRoute,
 } as any)
+const ProtectedProductsProductIdEditRoute =
+  ProtectedProductsProductIdEditRouteImport.update({
+    id: '/products/$productId_/edit',
+    path: '/products/$productId/edit',
+    getParentRoute: () => ProtectedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof ProtectedIndexRoute
@@ -67,6 +74,7 @@ export interface FileRoutesByFullPath {
   '/products/$productId': typeof ProtectedProductsProductIdRoute
   '/products/new': typeof ProtectedProductsNewRoute
   '/products/': typeof ProtectedProductsIndexRoute
+  '/products/$productId/edit': typeof ProtectedProductsProductIdEditRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -76,6 +84,7 @@ export interface FileRoutesByTo {
   '/products/$productId': typeof ProtectedProductsProductIdRoute
   '/products/new': typeof ProtectedProductsNewRoute
   '/products': typeof ProtectedProductsIndexRoute
+  '/products/$productId/edit': typeof ProtectedProductsProductIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -87,6 +96,7 @@ export interface FileRoutesById {
   '/_protected/products/$productId': typeof ProtectedProductsProductIdRoute
   '/_protected/products/new': typeof ProtectedProductsNewRoute
   '/_protected/products/': typeof ProtectedProductsIndexRoute
+  '/_protected/products/$productId_/edit': typeof ProtectedProductsProductIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -98,6 +108,7 @@ export interface FileRouteTypes {
     | '/products/$productId'
     | '/products/new'
     | '/products/'
+    | '/products/$productId/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
@@ -107,6 +118,7 @@ export interface FileRouteTypes {
     | '/products/$productId'
     | '/products/new'
     | '/products'
+    | '/products/$productId/edit'
   id:
     | '__root__'
     | '/_protected'
@@ -117,6 +129,7 @@ export interface FileRouteTypes {
     | '/_protected/products/$productId'
     | '/_protected/products/new'
     | '/_protected/products/'
+    | '/_protected/products/$productId_/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -183,6 +196,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedProductsNewRouteImport
       parentRoute: typeof ProtectedRoute
     }
+    '/_protected/products/$productId_/edit': {
+      id: '/_protected/products/$productId_/edit'
+      path: '/products/$productId/edit'
+      fullPath: '/products/$productId/edit'
+      preLoaderRoute: typeof ProtectedProductsProductIdEditRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
   }
 }
 
@@ -192,6 +212,7 @@ interface ProtectedRouteChildren {
   ProtectedProductsProductIdRoute: typeof ProtectedProductsProductIdRoute
   ProtectedProductsNewRoute: typeof ProtectedProductsNewRoute
   ProtectedProductsIndexRoute: typeof ProtectedProductsIndexRoute
+  ProtectedProductsProductIdEditRoute: typeof ProtectedProductsProductIdEditRoute
 }
 
 const ProtectedRouteChildren: ProtectedRouteChildren = {
@@ -200,6 +221,7 @@ const ProtectedRouteChildren: ProtectedRouteChildren = {
   ProtectedProductsProductIdRoute: ProtectedProductsProductIdRoute,
   ProtectedProductsNewRoute: ProtectedProductsNewRoute,
   ProtectedProductsIndexRoute: ProtectedProductsIndexRoute,
+  ProtectedProductsProductIdEditRoute: ProtectedProductsProductIdEditRoute,
 }
 
 const ProtectedRouteWithChildren = ProtectedRoute._addFileChildren(
