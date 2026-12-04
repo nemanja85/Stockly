@@ -3,6 +3,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 
 import { StatCard } from '../../components/StatCard';
 import { fetchProducts } from '../../features/products/api';
+import { StockCharts } from '../../features/stock/StockCharts';
 
 export const Route = createFileRoute('/_protected/')({
   component: DashboardPage,
@@ -81,6 +82,8 @@ function DashboardPage() {
         <StatCard label="Inventory value" value={currencyFormatter.format(inventoryValue)} />
         <StatCard label="Low stock products" value={lowStockProducts.length.toLocaleString()} />
       </div>
+
+      <StockCharts products={products} />
 
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 px-6 py-5 dark:border-slate-800">
