@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
 
+import { Skeleton } from '../../components/Skeleton';
 import { StatCard } from '../../components/StatCard';
 import { fetchProducts } from '../../features/products/api';
 import { StockCharts } from '../../features/stock/StockCharts';
@@ -29,24 +30,23 @@ function DashboardPage() {
 
   if (isLoading) {
     return (
-      <div role="status" className="space-y-8 animate-pulse">
+      <div role="status" className="space-y-8">
         <span className="sr-only">Loading dashboard…</span>
 
-        <div className="space-y-3">
-          <div className="h-8 w-44 rounded-lg bg-slate-200 dark:bg-slate-800" />
-          <div className="h-4 w-64 max-w-full rounded bg-slate-100 dark:bg-slate-800/60" />
-        </div>
+        <div aria-hidden="true" className="space-y-8">
+          <div className="space-y-3">
+            <Skeleton className="h-8 w-44 rounded-lg" />
+            <Skeleton className="h-4 w-64 max-w-full" />
+          </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }, (_, index) => (
-            <div
-              key={index}
-              className="h-36 rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
-            />
-          ))}
-        </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 4 }, (_, index) => (
+              <Skeleton key={index} className="h-36 rounded-2xl" />
+            ))}
+          </div>
 
-        <div className="h-80 rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900" />
+          <Skeleton className="h-80 rounded-2xl" />
+        </div>
       </div>
     );
   }

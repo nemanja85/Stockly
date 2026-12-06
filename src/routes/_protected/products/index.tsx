@@ -12,6 +12,7 @@ import {
 } from '@tanstack/react-table';
 import { useState } from 'react';
 import { Button } from '../../../components/Button';
+import { Skeleton } from '../../../components/Skeleton';
 import { fetchProducts } from '../../../features/products/api';
 import type { Product } from '../../../features/types';
 
@@ -101,7 +102,26 @@ function ProductsPage() {
   });
 
   if (isLoading) {
-    return <p className="text-slate-500 dark:text-slate-400">Loading products…</p>;
+    return (
+      <div role="status" className="space-y-8">
+        <span className="sr-only">Loading dashboard…</span>
+
+        <div aria-hidden="true" className="space-y-8">
+          <div className="space-y-3">
+            <Skeleton className="h-8 w-44 rounded-lg" />
+            <Skeleton className="h-4 w-64 max-w-full" />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 4 }, (_, index) => (
+              <Skeleton key={index} className="h-36 rounded-2xl" />
+            ))}
+          </div>
+
+          <Skeleton className="h-80 rounded-2xl" />
+        </div>
+      </div>
+    );
   }
 
   return (

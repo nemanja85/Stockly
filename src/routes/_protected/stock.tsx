@@ -4,6 +4,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { Button } from '../../components/Button';
 import { fetchProducts } from '../../features/products/api';
 import { StockTable } from '../../features/stock/StockTable';
+import { Spinner } from '../../components/Spinner';
 
 export const Route = createFileRoute('/_protected/stock')({
   component: StockPage,
@@ -41,11 +42,8 @@ function StockPage() {
       </div>
 
       {isPending ? (
-        <div
-          role="status"
-          className="rounded-xl border border-slate-200 bg-white p-8 text-center text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400"
-        >
-          Loading inventory…
+        <div className="flex justify-center py-16">
+          <Spinner size="lg" label="Loading product…" />
         </div>
       ) : products ? (
         <>
