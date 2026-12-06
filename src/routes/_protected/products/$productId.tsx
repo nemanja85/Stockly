@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { fetchProduct } from '../../../features/products/api';
+import { Spinner } from '../../../components/Spinner';
 
 export const Route = createFileRoute('/_protected/products/$productId')({
   component: ProductDetailsPage,
@@ -24,9 +25,9 @@ function ProductDetailsPage() {
 
   if (isPending) {
     return (
-      <p role="status" className="text-slate-500 dark:text-slate-400">
-        Loading product…
-      </p>
+      <div className="flex justify-center py-16">
+        <Spinner size="lg" label="Loading product…" />
+      </div>
     );
   }
 
