@@ -91,6 +91,36 @@ Open a new terminal window and run:
   pnpm run dev
 ```
 
+## 🧪 Running Tests
+
+Tests use [Vitest](https://vitest.dev/) with jsdom and React Testing Library. The configuration lives in `vite.config.ts`, and `src/test/setup.ts` registers the jest-dom matchers and cleans up after each test.
+
+```bash
+# Watch mode (re-runs tests related to changed files)
+pnpm test
+
+# Single run, useful for CI and before committing
+pnpm test:run
+
+# Run one test file
+pnpm test src/components/Button.test.tsx
+
+# Run tests whose name matches a pattern
+pnpm test -t "loading"
+```
+
+In watch mode press `h` to see the available shortcuts and `q` to quit.
+
+### Before pushing
+
+Run the same checks you would want in CI:
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm test:run
+```
+
 ## 📁 Project Structure
 
 ```text
