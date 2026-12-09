@@ -49,46 +49,53 @@ A modern, full-stack inventory management application designed to help you track
 
 1. **Clone the repository:**
 
-```bash
-git clone git@github.com:nemanja85/Stockly.git
-cd stockly
-```
+   ```bash
+   git clone git@github.com:nemanja85/Stockly.git
+   cd Stockly
+   ```
 
 2. **Install dependencies:**
 
+   ```bash
+   pnpm install
+   ```
+
+3. **Environment setup:** copy the example environment file and add your database connection string.
+
+   ```bash
+   cp .env.server.example .env.server
+   ```
+
+   Then open `.env.server` and set your database URL.
+
+4. **Database setup (Prisma):** generate the Prisma client and run the migrations.
+
+   ```bash
+   pnpm db:generate
+   pnpm db:migrate
+   ```
+
+   Optionally, fill the database with sample data:
+
+   ```bash
+   pnpm db:seed
+   ```
+
+5. **Start the app (client and server together):**
+
+   ```bash
+   pnpm dev:all
+   ```
+
+   The app will be available at [http://localhost:5173](http://localhost:5173).
+
+### Running client and server separately
+
+Use these in two terminals if you want separate logs:
+
 ```bash
-pnpm install
-```
-
-3. **Environment Setup:** Copy the example environment files and configure your database URL.
-
-```bash
- cp .env.server.example .env.server
-```
-
-Open .env.server and add your database connection string
-
-4. **Database Setup (Prisma):**
-   Run the migrations and generate the Prisma client.
-
-```bash
-  pnpm prisma migrate dev
-  pnpm prisma generate
-```
-
-5.**Start the Backend Server:**
-
-```bash
-  pnpm --filter server dev
-```
-
-#The app will be available at http://localhost:5173.
-
-6.**Start the Frontend App:**
-Open a new terminal window and run:
-
-```bash
-  pnpm run dev
+pnpm dev:server   # backend (tsx watch, reads .env.server)
+pnpm dev:client   # frontend (Vite)
 ```
 
 ## 🧪 Running Tests
