@@ -79,7 +79,7 @@ function ProductsPage() {
   const [search, setSearch] = useState('');
   const [sorting, setSorting] = useState<SortingState>([]);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ['products'],
     queryFn: fetchProducts,
   });
@@ -124,6 +124,21 @@ function ProductsPage() {
     );
   }
 
+  if (isError && !data) {
+    return (
+      <div
+        role="alert"
+        className="space-y-4 rounded-xl border border-red-200 bg-red-50 p-6 dark:border-red-500/30 dark:bg-red-500/10"
+      >
+        <h1 className="text-lg font-semibold text-red-800 dark:text-red-300">Couldn't load products</h1>
+        <p className="text-sm text-red-700 dark:text-red-300">Something went wrong while fetching the product list.</p>
+        <Button variant="secondary" onClick={() => refetch()} disabled={isFetching}>
+          {isFetching ? 'Retrying…' : 'Try again'}
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -132,12 +147,17 @@ function ProductsPage() {
           <p className="text-slate-500 dark:text-slate-400">Find products, check stock levels, and manage inventory.</p>
         </div>
 
-        <Link
-          to="/products/new"
-          className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition animate-pulse hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500"
-        >
-          Add product
-        </Link>
+        <div className="flex items-center gap-3">
+          <Button variant="secondary" onClick={() => refetch()} disabled={isFetching}>
+            {isFetching ? 'Refreshing…' : 'Refresh'}
+          </Button>
+          <Link
+            to="/products/new"
+            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition animate-pulse hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500"
+          >
+            Add product
+          </Link>
+        </div>
       </div>
 
       <input
@@ -147,6 +167,14 @@ function ProductsPage() {
         className="w-full max-w-md rounded-lg border border-slate-300 bg-white px-4 py-2 text-slate-900 outline-none focus:border-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:border-blue-500"
       />
 
+      {isError && (
+        <div
+          role="alert"
+          className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:bg-amber-500/10 dark:text-amber-300"
+        >
+          Couldn't refresh products. Showing the last loaded data.
+        </div>
+      )}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <table className="w-full text-left">
           <thead className="bg-slate-50 text-sm uppercase tracking-wide text-slate-500 dark:bg-slate-800 dark:text-slate-400">
@@ -201,6 +229,13 @@ function ProductsPage() {
                 ))}
               </tr>
             ))}
+            {table.getRowModel().rows.length === 0 && (
+              <tr>
+                <td colSpan={columns.length} className="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
+                  {search ? 'No products match your search.' : 'No products yet.'}
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
