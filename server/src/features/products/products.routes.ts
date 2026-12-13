@@ -3,6 +3,7 @@ import { validateBody, validateQuery } from '../../lib/validate.ts';
 import {
   createProduct,
   createStockAdjustment,
+  deleteProduct,
   getProduct,
   getProducts,
   getStockMovements,
@@ -63,5 +64,6 @@ productsRouter.get(
 productsRouter.delete(
   '/:productId',
   requirePermission('products:delete'),
+  deleteProduct,
 );
 

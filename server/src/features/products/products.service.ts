@@ -122,6 +122,16 @@ export async function updateProductRecord(
   return serializeProduct(product);
 }
 
+export async function deleteProductRecord(productId: string): Promise<void> {
+  const { count } = await prisma.product.deleteMany({
+    where: { id: productId },
+  });
+
+  if (count === 0) {
+    throw ApiError.notFound('Product not found.');
+  }
+}
+
 export async function listStockMovements(
   productId: string,
   query: StockMovementListQuery,

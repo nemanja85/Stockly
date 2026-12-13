@@ -1,4 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
+import { config } from 'dotenv';
+
+// Provides E2E_EMAIL and E2E_PASSWORD. Variables already set (e.g. in CI) take precedence.
+config({ path: '.env.server', quiet: true });
 
 export default defineConfig({
   testDir: './e2e',
