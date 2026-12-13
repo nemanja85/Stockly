@@ -100,7 +100,7 @@ pnpm dev:client   # frontend (Vite)
 
 ## 🧪 Running Tests
 
-Tests use [Vitest](https://vitest.dev/) with jsdom and React Testing Library. The configuration lives in `vite.config.ts`, and `src/test/setup.ts` registers the jest-dom matchers and cleans up after each test.
+### Unit and component tests (Vitest)
 
 ```bash
 # Watch mode (re-runs tests related to changed files)
@@ -116,16 +116,36 @@ pnpm test src/components/Button.test.tsx
 pnpm test -t "loading"
 ```
 
-In watch mode press `h` to see the available shortcuts and `q` to quit.
+### End-to-end tests (Playwright)
 
-### Before pushing
-
-Run the same checks you would want in CI:
+E2E tests live in `e2e/` and run only through Playwright. Playwright starts the client and server with `pnpm dev:all` automatically, or reuses them if they are already running.
 
 ```bash
-pnpm lint
-pnpm typecheck
-pnpm test:run
+# Install browsers (first time only)
+pnpm exec playwright install
+
+# Run all e2e tests
+pnpm test:e2e
+
+# Run one e2e file
+pnpm test:e2e e2e/products-create.spec.ts
+
+# Run e2e tests whose name matches a pattern
+pnpm test:e2e -g "creates a product"
+
+# Open the interactive UI mode
+pnpm test:e2e:ui
+
+# Open the last HTML report
+pnpm exec playwright show-report
+```
+
+Set `E2E_EMAIL` and `E2E_PASSWORD` to use a different test account. The account must exist in the database.
+
+### Run everything
+
+```bash
+pnpm test:run && pnpm test:e2e
 ```
 
 ## 📁 Project Structure
