@@ -1,5 +1,9 @@
 import { test as base, expect, type Page } from '@playwright/test';
 
+const productsApiUrl = 'http://localhost:3000/api/products';
+// The API rejects state-changing requests that don't come from the client origin.
+const headers = { Origin: 'http://localhost:5173' };
+
 class ProductsPage {
   constructor(public readonly page: Page) { }
 
@@ -12,24 +16,38 @@ class ProductsPage {
   }
 }
 
+type Product = { id: string; name: string; sku: string };
+
 type Fixtures = {
   productsPage: ProductsPage;
-  createProduct: (overrides?: Record<string, unknown>) => Promise<{ id: string; name: string; sku: string }>;
+  /** Deletes the product when the test ends, even if the test fails. */
+  deleteAfterTest: (productId: string) => void;
+  createProduct: (overrides?: Record<string, unknown>) => Promise<Product>;
 };
 
 export const test = base.extend<Fixtures>({
-  productsPage: async ({ page }, use) => {
-    const productsPage = new ProductsPage(page);
-    await productsPage.goto();
-    await use(productsPage);
+  productsPage: async ({ page }, provide) => {
+    await provide(new ProductsPage(page));
   },
 
-  createProduct: async ({ request }, use) => {
-    const created: string[] = [];
+  deleteAfterTest: async ({ request }, provide) => {
+    const ids: string[] = [];
 
-    await use(async (overrides = {}) => {
+    await provide((id) => {
+      ids.push(id);
+    });
+
+    for (const id of ids) {
+      const response = await request.delete(`${productsApiUrl}/${id}`, { headers });
+      expect.soft(response.status(), `delete product ${id}`).toBe(204);
+    }
+  },
+
+  createProduct: async ({ request, deleteAfterTest }, provide) => {
+    await provide(async (overrides = {}) => {
       const stamp = `${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-      const response = await request.post('/api/products', {
+      const response = await request.post(productsApiUrl, {
+        headers,
         data: {
           name: `E2E product ${stamp}`,
           sku: `E2E-${stamp}`,
@@ -40,16 +58,12 @@ export const test = base.extend<Fixtures>({
           ...overrides,
         },
       });
-      expect(response.ok()).toBeTruthy();
+      expect(response.status(), await response.text()).toBe(201);
 
-      const product = await response.json();
-      created.push(product.id);
+      const { data: product } = (await response.json()) as { data: Product };
+      deleteAfterTest(product.id);
       return product;
     });
-
-    for (const id of created) {
-      await request.delete(`/api/products/${id}`);
-    }
   },
 });
 

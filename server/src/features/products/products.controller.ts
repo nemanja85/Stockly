@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import {
   createProductRecord,
   createStockAdjustmentRecord,
+  deleteProductRecord,
   getProductRecord,
   listProducts,
   listStockMovements,
@@ -63,6 +64,14 @@ export async function updateProduct(
   });
 }
 
+export async function deleteProduct(
+  request: Request<{ productId: string }>,
+  response: Response,
+): Promise<void> {
+  await deleteProductRecord(request.params.productId);
+
+  response.status(204).end();
+}
 
 export async function getStockMovements(
   request: Request,

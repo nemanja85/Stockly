@@ -2,9 +2,10 @@ import { expect, test } from './fixtures';
 
 test.describe('product details', () => {
   test('opens details from the products list', async ({ page, createProduct, productsPage }) => {
-    const product = await createProduct({ name: 'Wireless keyboard E2E' });
+    const product = await createProduct();
 
-    await productsPage.search('Wireless keyboard E2E');
+    await productsPage.goto();
+    await productsPage.search(product.name);
     await page.getByRole('link', { name: `View ${product.name}` }).click();
 
     await expect(page).toHaveURL(new RegExp(`/products/${product.id}$`));
@@ -16,7 +17,7 @@ test.describe('product details', () => {
 
     await page.goto(`/products/${product.id}`);
 
-    await expect(page.getByText(/low stock/i)).toBeVisible();
+    await expect(page.getByText('Low stock', { exact: true })).toBeVisible();
   });
 
   test('shows an error for a product that does not exist', async ({ page }) => {
