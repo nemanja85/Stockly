@@ -91,7 +91,7 @@ function DashboardPage() {
             <div className="flex items-center gap-3">
               <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">Low stock alerts</h2>
 
-              <span className="rounded-md bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-400/10 dark:text-amber-300">
+              <span className="rounded-md bg-amber-50 px-2 py-0.5 text-sm font-semibold text-amber-700 dark:bg-amber-400/10 dark:text-amber-300">
                 {lowStockProducts.length}
               </span>
             </div>
@@ -134,7 +134,7 @@ function DashboardPage() {
                     />
 
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      <p className="truncate text-md font-semibold text-slate-900 dark:text-slate-100">
                         {product.name}
                       </p>
 
