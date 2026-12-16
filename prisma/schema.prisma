@@ -54,6 +54,11 @@ model User {
   name         String
   email        String   @unique
   passwordHash String
+  pendingEmail         String?   @unique
+  emailChangeTokenHash String?   @unique
+  emailChangeExpiresAt DateTime?
+  passwordChangedAt    DateTime?
+  tokenVersion         Int       @default(0)
   role         UserRole @default(USER)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
