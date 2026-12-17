@@ -65,6 +65,12 @@ const envSchema = z.object({
           return result.data;
         }),
     ),
+
+  // SMTP connection URL, e.g. smtps://user:pass@smtp.example.com:465.
+  // When unset, emails are logged to the console instead of sent.
+  SMTP_URL: z.string().url().optional(),
+
+  MAIL_FROM: z.string().min(1).default('Stockly <no-reply@stockly.local>'),
 });
 
 const result = envSchema.safeParse(process.env);

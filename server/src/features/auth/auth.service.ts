@@ -3,8 +3,7 @@ import bcrypt from 'bcrypt';
 import { ApiError } from '../../lib/api-error.ts';
 import { signAccessToken, verifyAccessToken } from '../../lib/jwt.ts';
 import { prisma } from '../../lib/prisma.ts';
-import { BCRYPT_SALT_ROUNDS } from '../users/users.service.ts';
-import type { ChangePasswordInput, LoginInput } from './validation.ts';
+import type { LoginInput } from './validation.ts';
 
 export async function loginUser(input: LoginInput) {
   const user = await prisma.user.findUnique({
@@ -78,51 +77,5 @@ export async function validateSession(token: string) {
       role: user.role,
     },
     expiresAt: new Date(expiresAt * 1_000).toISOString(),
-  };
-}
-
-export async function changePassword(
-  userId: string,
-  input: ChangePasswordInput,
-) {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-  });
-
-  if (!user) {
-    throw ApiError.unauthorized('Invalid or expired session.');
-  }
-
-  const isPasswordValid = await bcrypt.compare(
-    input.currentPassword,
-    user.passwordHash,
-  );
-
-  if (!isPasswordValid) {
-    throw ApiError.validation('Current password is incorrect.', [
-      { path: 'currentPassword', message: 'Current password is incorrect.' },
-    ]);
-  }
-
-  const passwordHash = await bcrypt.hash(
-    input.newPassword,
-    BCRYPT_SALT_ROUNDS,
-  );
-
-  const updatedUser = await prisma.user.update({
-    where: { id: user.id },
-    data: {
-      passwordHash,
-      passwordChangedAt: new Date(),
-      tokenVersion: { increment: 1 },
-    },
-  });
-
-  return {
-    accessToken: signAccessToken({
-      sub: updatedUser.id,
-      role: updatedUser.role,
-      tokenVersion: updatedUser.tokenVersion,
-    }),
   };
 }
