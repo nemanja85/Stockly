@@ -3,11 +3,13 @@ import jwt from 'jsonwebtoken';
 export type AccessTokenPayload = {
   sub: string;
   role: string;
+  tokenVersion: number;
 };
 
 export type VerifiedAccessToken = {
   sub: string;
   exp: number;
+  tokenVersion: number;
 }
 
 function getRequiredEnv(name: string): string {
@@ -35,12 +37,20 @@ export function verifyAccessToken(token: string): VerifiedAccessToken {
     algorithms: ['HS256'],
   });
 
-  if (typeof payload === 'string' || typeof payload.sub !== 'string' || payload.sub.length === 0 || typeof payload.exp !== 'number') {
+  if (
+    typeof payload === 'string' ||
+    typeof payload.sub !== 'string' ||
+    payload.sub.length === 0 ||
+    typeof payload.exp !== 'number' ||
+    !Number.isInteger(payload.tokenVersion) ||
+    payload.tokenVersion < 0
+  ) {
     throw new Error('Invalid access token payload');
   }
 
   return {
     sub: payload.sub,
-    exp: payload.exp
+    exp: payload.exp,
+    tokenVersion: payload.tokenVersion,
   }
 }

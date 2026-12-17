@@ -5,7 +5,7 @@ import { prisma } from '../../lib/prisma.ts';
 import type { UserDto } from './types.ts';
 import type { CreateUserInput } from './validation.ts';
 
-const BCRYPT_SALT_ROUNDS = 10;
+export const BCRYPT_SALT_ROUNDS = 10;
 
 export async function createUserRecord(
   input: CreateUserInput,

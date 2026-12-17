@@ -7,10 +7,20 @@ import {
 import { ApiError } from '../../lib/api-error.ts';
 import { verifyAccessToken } from '../../lib/jwt.ts';
 import {
+  changePassword as changeUserPassword,
   loginUser,
   validateSession,
 } from './auth.service.ts';
-import type { LoginInput } from './validation.ts';
+import type { ChangePasswordInput, LoginInput } from './validation.ts';
+
+function setSessionCookie(response: Response, accessToken: string): void {
+  const payload = verifyAccessToken(accessToken);
+
+  response.cookie(sessionCookieName, accessToken, {
+    ...sessionCookieOptions,
+    expires: new Date(payload.exp * 1_000),
+  });
+}
 
 export async function login(
   request: Request<unknown, unknown, LoginInput>,
@@ -19,16 +29,8 @@ export async function login(
   response.setHeader('Cache-Control', 'no-store');
 
   const result = await loginUser(request.body);
-  const payload = verifyAccessToken(result.accessToken);
 
-  response.cookie(
-    sessionCookieName,
-    result.accessToken,
-    {
-      ...sessionCookieOptions,
-      expires: new Date(payload.exp * 1_000),
-    },
-  );
+  setSessionCookie(response, result.accessToken);
 
   response.status(200).json({
     data: {
@@ -54,6 +56,21 @@ export async function getSession(
   response.status(200).json({
     data: session,
   });
+}
+
+export async function changePassword(
+  request: Request<unknown, unknown, ChangePasswordInput>,
+  response: Response,
+): Promise<void> {
+  response.setHeader('Cache-Control', 'no-store');
+
+  const result = await changeUserPassword(
+    response.locals.user.id,
+    request.body,
+  );
+  setSessionCookie(response, result.accessToken);
+
+  response.status(204).end();
 }
 
 export function logout(
