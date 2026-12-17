@@ -42,3 +42,5 @@ server/dist/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+bin/
+pkg/

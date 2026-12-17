@@ -1,13 +1,9 @@
 import { Router } from 'express';
 
 import { validateBody } from '../../lib/validate.ts';
-import {
-  loginRateLimiter,
-  passwordChangeRateLimiter,
-} from '../../middleware/login-rate-limit.ts';
-import { requireAuth } from '../../middleware/require-auth.ts';
-import { changePassword, getSession, login, logout } from './auth.controller.ts';
-import { changePasswordSchema, loginSchema } from './validation.ts';
+import { loginRateLimiter } from '../../middleware/login-rate-limit.ts';
+import { getSession, login, logout } from './auth.controller.ts';
+import { loginSchema } from './validation.ts';
 
 export const authRouter = Router();
 
@@ -19,13 +15,5 @@ authRouter.post(
 );
 
 authRouter.post('/logout', logout);
-
-authRouter.post(
-  '/password',
-  requireAuth,
-  passwordChangeRateLimiter,
-  validateBody(changePasswordSchema),
-  changePassword,
-);
 
 authRouter.get('/session', getSession);

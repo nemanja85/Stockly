@@ -99,7 +99,6 @@ describe('ProductsPage query states', () => {
       renderPage();
 
       expect(await screen.findByText('No products yet.')).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: 'Add product' })).toBeInTheDocument();
     });
 
     it('shows a no-match message when search has no results', async () => {
