@@ -2,10 +2,10 @@ import nodemailer, { type Transporter } from 'nodemailer';
 
 import { env } from '../config/env.ts';
 
-export type MailMessage = {
+import type { EmailContent } from '../emails/layout.ts';
+
+export type MailMessage = EmailContent & {
   to: string;
-  subject: string;
-  text: string;
 };
 
 let transporter: Transporter | null = null;

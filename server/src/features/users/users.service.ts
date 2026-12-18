@@ -2,6 +2,7 @@ import bcrypt from 'bcrypt';
 
 import { ApiError } from '../../lib/api-error.ts';
 import { signAccessToken } from '../../lib/jwt.ts';
+import { passwordChangedEmail } from '../../emails/templates.ts';
 import { sendMail } from '../../lib/mailer.ts';
 import { prisma } from '../../lib/prisma.ts';
 import type { UserDto } from './types.ts';
@@ -80,7 +81,10 @@ export async function changePassword(
   });
 
   // The change is already saved, so a mail failure is logged rather than returned.
-  void sendPasswordChangedEmail(updatedUser, changedAt).catch((error: unknown) => {
+  void sendMail({
+    to: updatedUser.email,
+    ...passwordChangedEmail({ name: updatedUser.name, changedAt }),
+  }).catch((error: unknown) => {
     console.error('Failed to send password change email:', error);
   });
 
@@ -91,24 +95,6 @@ export async function changePassword(
       tokenVersion: updatedUser.tokenVersion,
     }),
   };
-}
-
-function sendPasswordChangedEmail(
-  user: { name: string; email: string },
-  changedAt: Date,
-): Promise<void> {
-  return sendMail({
-    to: user.email,
-    subject: 'Your Stockly password was changed',
-    text: [
-      `Hi ${user.name},`,
-      '',
-      `The password for your Stockly account was changed on ${changedAt.toUTCString()}.`,
-      'All other sessions have been signed out.',
-      '',
-      "If you didn't make this change, contact your Stockly administrator right away.",
-    ].join('\n'),
-  });
 }
 
 function serializeUser(user: {
