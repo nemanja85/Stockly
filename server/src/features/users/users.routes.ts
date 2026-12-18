@@ -1,9 +1,22 @@
 import { Router } from 'express';
-import { passwordChangeRateLimiter } from '../../middleware/login-rate-limit.ts';
+import {
+  emailChangeRateLimiter,
+  passwordChangeRateLimiter,
+} from '../../middleware/login-rate-limit.ts';
 import { requireAuth } from '../../middleware/require-auth.ts';
 import { validateBody } from './../../lib/validate.ts';
-import { changePassword, createUser } from './users.controller.ts';
-import { changePasswordSchema, createUserSchema } from './validation.ts';
+import {
+  changePassword,
+  confirmEmailChange,
+  createUser,
+  requestEmailChange,
+} from './users.controller.ts';
+import {
+  changePasswordSchema,
+  confirmEmailChangeSchema,
+  createUserSchema,
+  requestEmailChangeSchema,
+} from './validation.ts';
 
 export const usersRouter = Router();
 
@@ -19,4 +32,19 @@ usersRouter.patch(
   passwordChangeRateLimiter,
   validateBody(changePasswordSchema),
   changePassword,
+);
+
+usersRouter.post(
+  '/me/email',
+  requireAuth,
+  emailChangeRateLimiter,
+  validateBody(requestEmailChangeSchema),
+  requestEmailChange,
+);
+
+usersRouter.post(
+  '/me/email/confirm',
+  requireAuth,
+  validateBody(confirmEmailChangeSchema),
+  confirmEmailChange,
 );

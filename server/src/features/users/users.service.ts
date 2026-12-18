@@ -97,7 +97,7 @@ export async function changePassword(
   };
 }
 
-function serializeUser(user: {
+export function serializeUser(user: {
   id: string;
   name: string;
   email: string;
