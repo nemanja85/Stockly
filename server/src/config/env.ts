@@ -66,8 +66,10 @@ const envSchema = z.object({
         }),
     ),
 
-  // SMTP connection URL, e.g. smtps://user:pass@smtp.example.com:465.
-  // When unset, emails are logged to the console instead of sent.
+  // SMTP connection URL. Development: smtp://localhost:1025 (Mailpit).
+  // Production: your provider's SMTP, e.g. smtps://resend:API_KEY@smtp.resend.com:465
+  // or smtp://TOKEN:TOKEN@smtp.postmarkapp.com:587.
+  // When unset, emails are logged to the console in development and skipped in production.
   SMTP_URL: z.string().url().optional(),
 
   MAIL_FROM: z.string().min(1).default('Stockly <no-reply@stockly.local>'),

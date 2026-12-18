@@ -89,6 +89,14 @@ A modern, full-stack inventory management application designed to help you track
 
    The app will be available at [http://localhost:5173](http://localhost:5173).
 
+6. **Email in development (optional):** start [Mailpit](https://mailpit.axllent.org/) to catch the emails the server sends, such as password change notifications.
+
+   ```bash
+   docker compose up -d mailpit
+   ```
+
+   Keep `SMTP_URL=smtp://localhost:1025` in `.env.server` and open [http://localhost:8025](http://localhost:8025) to read them. Without `SMTP_URL`, emails are printed to the server log instead. In production, set `SMTP_URL` to your provider's SMTP server (Resend, Postmark or any other).
+
 ### Running client and server separately
 
 Use these in two terminals if you want separate logs:
