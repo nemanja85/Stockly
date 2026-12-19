@@ -1,5 +1,9 @@
 import type { Request, Response } from 'express';
 
+import {
+  auditFailureReason,
+  recordAuditEvent,
+} from '../audit/audit.service.ts';
 import { setSessionCookie } from '../auth/session-cookie.ts';
 import {
   confirmEmailChange as confirmUserEmailChange,
@@ -23,6 +27,11 @@ export async function createUser(
 ): Promise<void> {
   const user = await createUserRecord(request.body);
 
+  await recordAuditEvent(request, {
+    action: 'USER_REGISTERED',
+    userId: user.id,
+  });
+
   response.status(201).json({
     data: user,
   });
@@ -34,10 +43,21 @@ export async function changePassword(
 ): Promise<void> {
   response.setHeader('Cache-Control', 'no-store');
 
-  const result = await changeUserPassword(
-    response.locals.user.id,
-    request.body,
+  const userId: string = response.locals.user.id;
+
+  const result = await changeUserPassword(userId, request.body).catch(
+    async (error: unknown) => {
+      await recordAuditEvent(request, {
+        action: 'PASSWORD_CHANGE_FAILED',
+        userId,
+        metadata: { reason: auditFailureReason(error) },
+      });
+
+      throw error;
+    },
   );
+
+  await recordAuditEvent(request, { action: 'PASSWORD_CHANGED', userId });
 
   // Other sessions are now revoked; replace this session's cookie so it stays valid.
   setSessionCookie(response, result.accessToken);
@@ -51,10 +71,26 @@ export async function requestEmailChange(
 ): Promise<void> {
   response.setHeader('Cache-Control', 'no-store');
 
-  const result = await requestUserEmailChange(
-    response.locals.user.id,
-    request.body,
+  const { id: userId, email: currentEmail } = response.locals.user;
+  const { newEmail } = request.body;
+
+  const result = await requestUserEmailChange(userId, request.body).catch(
+    async (error: unknown) => {
+      await recordAuditEvent(request, {
+        action: 'EMAIL_CHANGE_REQUEST_FAILED',
+        userId,
+        metadata: { newEmail, reason: auditFailureReason(error) },
+      });
+
+      throw error;
+    },
   );
+
+  await recordAuditEvent(request, {
+    action: 'EMAIL_CHANGE_REQUESTED',
+    userId,
+    metadata: { currentEmail, newEmail },
+  });
 
   response.status(202).json({
     data: {
@@ -70,10 +106,25 @@ export async function confirmEmailChange(
 ): Promise<void> {
   response.setHeader('Cache-Control', 'no-store');
 
-  const user = await confirmUserEmailChange(
-    response.locals.user.id,
-    request.body,
+  const { id: userId, email: previousEmail } = response.locals.user;
+
+  const user = await confirmUserEmailChange(userId, request.body).catch(
+    async (error: unknown) => {
+      await recordAuditEvent(request, {
+        action: 'EMAIL_CHANGE_CONFIRM_FAILED',
+        userId,
+        metadata: { reason: auditFailureReason(error) },
+      });
+
+      throw error;
+    },
   );
+
+  await recordAuditEvent(request, {
+    action: 'EMAIL_CHANGED',
+    userId,
+    metadata: { previousEmail, newEmail: user.email },
+  });
 
   response.status(200).json({
     data: serializeUser(user),

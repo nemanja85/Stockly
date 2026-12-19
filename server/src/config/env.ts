@@ -40,6 +40,10 @@ const envSchema = z.object({
     )
     .default(3000),
 
+  // Number of reverse proxies in front of the API. Rate limits and the audit log use
+  // the client IP, which is the proxy's own address unless this is set.
+  TRUST_PROXY: z.coerce.number().int().min(0).max(10).default(0),
+
   DATABASE_URL: z
     .string()
     .min(1, 'Is required.')

@@ -2,6 +2,7 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import { corsOptions } from './config/cors.ts';
+import { env } from './config/env.ts';
 import { authRouter } from './features/auth/auth.routes.ts';
 import { inventoryRouter } from './features/inventory/inventory.routes.ts';
 import { productsRouter } from './features/products/products.routes.ts';
@@ -14,6 +15,10 @@ import { requireTrustedOrigin } from './middleware/require-trusted-origin.ts';
 const app = express();
 
 app.disable('x-powered-by');
+
+if (env.TRUST_PROXY > 0) {
+  app.set('trust proxy', env.TRUST_PROXY);
+}
 
 app.use(cors(corsOptions));
 

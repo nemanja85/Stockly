@@ -37,6 +37,15 @@ export async function loginUser(input: LoginInput) {
   };
 }
 
+export async function findUserIdByEmail(email: string): Promise<string | null> {
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: { id: true },
+  });
+
+  return user?.id ?? null;
+}
+
 export async function validateSession(token: string) {
   let userId: string;
   let expiresAt: number;
