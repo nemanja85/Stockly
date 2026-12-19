@@ -6,6 +6,11 @@ import {
 } from '../../config/session.ts';
 import { ApiError } from '../../lib/api-error.ts';
 import {
+  auditFailureReason,
+  recordAuditEvent,
+} from '../audit/audit.service.ts';
+import {
+  findUserIdByEmail,
   loginUser,
   validateSession,
 } from './auth.service.ts';
@@ -18,9 +23,24 @@ export async function login(
 ): Promise<void> {
   response.setHeader('Cache-Control', 'no-store');
 
-  const result = await loginUser(request.body);
+  const { email } = request.body;
+
+  const result = await loginUser(request.body).catch(async (error: unknown) => {
+    await recordAuditEvent(request, {
+      action: 'LOGIN_FAILED',
+      userId: await findUserIdByEmail(email).catch(() => null),
+      metadata: { email, reason: auditFailureReason(error) },
+    });
+
+    throw error;
+  });
 
   setSessionCookie(response, result.accessToken);
+
+  await recordAuditEvent(request, {
+    action: 'LOGIN_SUCCEEDED',
+    userId: result.user.id,
+  });
 
   response.status(200).json({
     data: {
@@ -48,11 +68,26 @@ export async function getSession(
   });
 }
 
-export function logout(
-  _request: Request,
+export async function logout(
+  request: Request,
   response: Response,
-): void {
+): Promise<void> {
   response.setHeader('Cache-Control', 'no-store');
+
+  const token: unknown = request.cookies?.[sessionCookieName];
+
+  // Logging out always succeeds, but only a valid session is worth recording.
+  const session =
+    typeof token === 'string'
+      ? await validateSession(token).catch(() => null)
+      : null;
+
+  if (session) {
+    await recordAuditEvent(request, {
+      action: 'LOGOUT',
+      userId: session.user.id,
+    });
+  }
 
   response.clearCookie(
     sessionCookieName,

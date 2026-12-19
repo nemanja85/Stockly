@@ -1,8 +1,10 @@
 import { Router } from 'express';
 import {
   emailChangeRateLimiter,
+  emailConfirmRateLimiter,
   passwordChangeRateLimiter,
-} from '../../middleware/login-rate-limit.ts';
+  signUpRateLimiter,
+} from '../../middleware/rate-limit.ts';
 import { requireAuth } from '../../middleware/require-auth.ts';
 import { validateBody } from './../../lib/validate.ts';
 import {
@@ -22,6 +24,7 @@ export const usersRouter = Router();
 
 usersRouter.post(
   '/',
+  signUpRateLimiter,
   validateBody(createUserSchema),
   createUser,
 );
@@ -45,6 +48,7 @@ usersRouter.post(
 usersRouter.post(
   '/me/email/confirm',
   requireAuth,
+  emailConfirmRateLimiter,
   validateBody(confirmEmailChangeSchema),
   confirmEmailChange,
 );

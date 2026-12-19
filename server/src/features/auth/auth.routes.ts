@@ -1,7 +1,7 @@
 import { Router } from 'express';
 
 import { validateBody } from '../../lib/validate.ts';
-import { loginRateLimiter } from '../../middleware/login-rate-limit.ts';
+import { loginRateLimiter } from '../../middleware/rate-limit.ts';
 import { getSession, login, logout } from './auth.controller.ts';
 import { loginSchema } from './validation.ts';
 
