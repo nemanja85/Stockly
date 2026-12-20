@@ -13,6 +13,7 @@ import { Route as ProtectedRouteImport } from './routes/_protected'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ProtectedIndexRouteImport } from './routes/_protected/index'
+import { Route as ProtectedSettingsRouteImport } from './routes/_protected/settings'
 import { Route as ProtectedStockRouteImport } from './routes/_protected/stock'
 import { Route as ProtectedProductsIndexRouteImport } from './routes/_protected/products/index'
 import { Route as ProtectedProductsProductIdRouteImport } from './routes/_protected/products/$productId'
@@ -36,6 +37,11 @@ const RegisterRoute = RegisterRouteImport.update({
 const ProtectedIndexRoute = ProtectedIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => ProtectedRoute,
+} as any)
+const ProtectedSettingsRoute = ProtectedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => ProtectedRoute,
 } as any)
 const ProtectedStockRoute = ProtectedStockRouteImport.update({
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/': typeof ProtectedIndexRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/settings': typeof ProtectedSettingsRoute
   '/stock': typeof ProtectedStockRoute
   '/products/$productId': typeof ProtectedProductsProductIdRoute
   '/products/new': typeof ProtectedProductsNewRoute
@@ -79,6 +86,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/settings': typeof ProtectedSettingsRoute
   '/stock': typeof ProtectedStockRoute
   '/': typeof ProtectedIndexRoute
   '/products/$productId': typeof ProtectedProductsProductIdRoute
@@ -91,6 +99,7 @@ export interface FileRoutesById {
   '/_protected': typeof ProtectedRouteWithChildren
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/_protected/settings': typeof ProtectedSettingsRoute
   '/_protected/stock': typeof ProtectedStockRoute
   '/_protected/': typeof ProtectedIndexRoute
   '/_protected/products/$productId': typeof ProtectedProductsProductIdRoute
@@ -104,6 +113,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/register'
+    | '/settings'
     | '/stock'
     | '/products/$productId'
     | '/products/new'
@@ -113,6 +123,7 @@ export interface FileRouteTypes {
   to:
     | '/login'
     | '/register'
+    | '/settings'
     | '/stock'
     | '/'
     | '/products/$productId'
@@ -124,6 +135,7 @@ export interface FileRouteTypes {
     | '/_protected'
     | '/login'
     | '/register'
+    | '/_protected/settings'
     | '/_protected/stock'
     | '/_protected/'
     | '/_protected/products/$productId'
@@ -168,6 +180,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedIndexRouteImport
       parentRoute: typeof ProtectedRoute
     }
+    '/_protected/settings': {
+      id: '/_protected/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof ProtectedSettingsRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
     '/_protected/stock': {
       id: '/_protected/stock'
       path: '/stock'
@@ -207,6 +226,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface ProtectedRouteChildren {
+  ProtectedSettingsRoute: typeof ProtectedSettingsRoute
   ProtectedStockRoute: typeof ProtectedStockRoute
   ProtectedIndexRoute: typeof ProtectedIndexRoute
   ProtectedProductsProductIdRoute: typeof ProtectedProductsProductIdRoute
@@ -216,6 +236,7 @@ interface ProtectedRouteChildren {
 }
 
 const ProtectedRouteChildren: ProtectedRouteChildren = {
+  ProtectedSettingsRoute: ProtectedSettingsRoute,
   ProtectedStockRoute: ProtectedStockRoute,
   ProtectedIndexRoute: ProtectedIndexRoute,
   ProtectedProductsProductIdRoute: ProtectedProductsProductIdRoute,
