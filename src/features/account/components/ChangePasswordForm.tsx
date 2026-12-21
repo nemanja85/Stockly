@@ -1,17 +1,14 @@
-import { Link } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import { Button } from '../../../components/Button';
 import { FormField } from '../../../components/FormField';
-import { AccountRequestError, changePassword } from '../api';
+import { AccountRequestError, changePassword, WRONG_PASSWORD_MESSAGE } from '../api';
+import { SessionExpiredAlert } from './SessionExpiredAlert';
 
 type Field = 'currentPassword' | 'newPassword' | 'confirmPassword';
 type FieldErrors = Partial<Record<Field, string>>;
 
 const fieldOrder: Field[] = ['currentPassword', 'newPassword', 'confirmPassword'];
-
-// Must match the server's message for a wrong current password (a 401 that isn't an expired session).
-const wrongPasswordMessage = 'Current password is incorrect.';
 
 function validate(values: Record<Field, string>): FieldErrors {
   const errors: FieldErrors = {};
@@ -49,8 +46,7 @@ export function ChangePasswordForm() {
 
   const inputs = useRef<Partial<Record<Field, HTMLInputElement | null>>>({});
   const fieldToFocus = useRef<Field | null>(null);
-
-  // Fields are disabled while a request runs, so focus moves once they're enabled again.
+  
   useEffect(() => {
     if (!isSubmitting && fieldToFocus.current) {
       inputs.current[fieldToFocus.current]?.focus();
@@ -102,8 +98,8 @@ export function ChangePasswordForm() {
     } catch (requestError) {
       if (!(requestError instanceof AccountRequestError)) {
         setError('Unable to change your password.');
-      } else if (requestError.status === 401 && requestError.message === wrongPasswordMessage) {
-        showFieldErrors({ currentPassword: wrongPasswordMessage });
+      } else if (requestError.status === 401 && requestError.message === WRONG_PASSWORD_MESSAGE) {
+        showFieldErrors({ currentPassword: WRONG_PASSWORD_MESSAGE });
       } else if (requestError.status === 401) {
         setSessionExpired(true);
       } else if (Object.keys(requestError.fieldErrors).length > 0) {
@@ -176,18 +172,7 @@ export function ChangePasswordForm() {
         </p>
       )}
 
-      {sessionExpired && (
-        <p
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-400"
-        >
-          Your session has expired.{' '}
-          <Link to="/login" className="font-medium underline">
-            Log in again
-          </Link>{' '}
-          to change your password.
-        </p>
-      )}
+      {sessionExpired && <SessionExpiredAlert returnTo="/settings" />}
 
       <div role="status">
         {isChanged && (

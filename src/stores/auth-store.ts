@@ -21,6 +21,7 @@ type AuthState = {
   login: (input: LoginInput) => Promise<void>;
   logout: () => Promise<void>;
   clearError: () => void;
+  setUser: (user: AuthUser) => void;
 }
 
 let sessionRequest: Promise<void> | null = null;
@@ -119,5 +120,9 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
 
   clearError: () => {
     set({ error: null });
+  },
+
+  setUser: (user) => {
+    set({ user });
   },
 }));

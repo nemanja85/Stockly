@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { ChangeEmailForm } from '../../features/account/components/ChangeEmailForm';
 import { ChangePasswordForm } from '../../features/account/components/ChangePasswordForm';
 import { useAuthStore } from '../../stores/auth-store';
 
@@ -36,6 +37,17 @@ function SettingsPage() {
             <dd className="mt-1 break-all font-medium text-slate-900 dark:text-slate-100">{user?.email}</dd>
           </div>
         </dl>
+      </section>
+
+      <section aria-labelledby="email-heading" className={sectionClass}>
+        <h2 id="email-heading" className="text-lg font-semibold text-slate-900 dark:text-white">
+          Change email
+        </h2>
+        <p className="mb-6 mt-1 text-sm text-slate-500 dark:text-slate-400">
+          We'll send a confirmation link to the new address and let your current address know.
+        </p>
+
+        <ChangeEmailForm currentEmail={user?.email ?? ''} />
       </section>
 
       <section aria-labelledby="password-heading" className={sectionClass}>
