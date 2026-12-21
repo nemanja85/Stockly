@@ -13,6 +13,7 @@ import { Route as ProtectedRouteImport } from './routes/_protected'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ProtectedIndexRouteImport } from './routes/_protected/index'
+import { Route as ProtectedConfirmEmailRouteImport } from './routes/_protected/confirm-email'
 import { Route as ProtectedSettingsRouteImport } from './routes/_protected/settings'
 import { Route as ProtectedStockRouteImport } from './routes/_protected/stock'
 import { Route as ProtectedProductsIndexRouteImport } from './routes/_protected/products/index'
@@ -37,6 +38,11 @@ const RegisterRoute = RegisterRouteImport.update({
 const ProtectedIndexRoute = ProtectedIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => ProtectedRoute,
+} as any)
+const ProtectedConfirmEmailRoute = ProtectedConfirmEmailRouteImport.update({
+  id: '/confirm-email',
+  path: '/confirm-email',
   getParentRoute: () => ProtectedRoute,
 } as any)
 const ProtectedSettingsRoute = ProtectedSettingsRouteImport.update({
@@ -76,6 +82,7 @@ export interface FileRoutesByFullPath {
   '/': typeof ProtectedIndexRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/confirm-email': typeof ProtectedConfirmEmailRoute
   '/settings': typeof ProtectedSettingsRoute
   '/stock': typeof ProtectedStockRoute
   '/products/$productId': typeof ProtectedProductsProductIdRoute
@@ -86,6 +93,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/confirm-email': typeof ProtectedConfirmEmailRoute
   '/settings': typeof ProtectedSettingsRoute
   '/stock': typeof ProtectedStockRoute
   '/': typeof ProtectedIndexRoute
@@ -99,6 +107,7 @@ export interface FileRoutesById {
   '/_protected': typeof ProtectedRouteWithChildren
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/_protected/confirm-email': typeof ProtectedConfirmEmailRoute
   '/_protected/settings': typeof ProtectedSettingsRoute
   '/_protected/stock': typeof ProtectedStockRoute
   '/_protected/': typeof ProtectedIndexRoute
@@ -113,6 +122,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/register'
+    | '/confirm-email'
     | '/settings'
     | '/stock'
     | '/products/$productId'
@@ -123,6 +133,7 @@ export interface FileRouteTypes {
   to:
     | '/login'
     | '/register'
+    | '/confirm-email'
     | '/settings'
     | '/stock'
     | '/'
@@ -135,6 +146,7 @@ export interface FileRouteTypes {
     | '/_protected'
     | '/login'
     | '/register'
+    | '/_protected/confirm-email'
     | '/_protected/settings'
     | '/_protected/stock'
     | '/_protected/'
@@ -178,6 +190,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof ProtectedIndexRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/confirm-email': {
+      id: '/_protected/confirm-email'
+      path: '/confirm-email'
+      fullPath: '/confirm-email'
+      preLoaderRoute: typeof ProtectedConfirmEmailRouteImport
       parentRoute: typeof ProtectedRoute
     }
     '/_protected/settings': {
@@ -226,6 +245,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface ProtectedRouteChildren {
+  ProtectedConfirmEmailRoute: typeof ProtectedConfirmEmailRoute
   ProtectedSettingsRoute: typeof ProtectedSettingsRoute
   ProtectedStockRoute: typeof ProtectedStockRoute
   ProtectedIndexRoute: typeof ProtectedIndexRoute
@@ -236,6 +256,7 @@ interface ProtectedRouteChildren {
 }
 
 const ProtectedRouteChildren: ProtectedRouteChildren = {
+  ProtectedConfirmEmailRoute: ProtectedConfirmEmailRoute,
   ProtectedSettingsRoute: ProtectedSettingsRoute,
   ProtectedStockRoute: ProtectedStockRoute,
   ProtectedIndexRoute: ProtectedIndexRoute,

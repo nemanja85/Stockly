@@ -1,12 +1,18 @@
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link, useRouter } from '@tanstack/react-router';
 import { useState, type FormEvent } from 'react';
 
 import { Button } from '../../../components/Button';
 import { FormField } from '../../../components/FormField';
 import { useAuthStore } from '../../../stores/auth-store';
+import { getSafeRedirect } from '../redirect';
 
-export function LoginForm() {
-  const navigate = useNavigate();
+type LoginFormProps = {
+  /** Path to open after login. Paths outside the app are ignored. */
+  redirectTo?: string;
+};
+
+export function LoginForm({ redirectTo }: LoginFormProps) {
+  const router = useRouter();
 
   const login = useAuthStore((state) => state.login);
   const clearError = useAuthStore((state) => state.clearError);
@@ -35,10 +41,7 @@ export function LoginForm() {
       return;
     }
 
-    await navigate({
-      to: '/',
-      replace: true,
-    });
+    router.history.replace(getSafeRedirect(redirectTo));
   }
 
   return (

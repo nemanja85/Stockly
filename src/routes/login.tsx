@@ -2,11 +2,20 @@ import { createFileRoute } from '@tanstack/react-router';
 
 import { LoginForm } from '../features/auth/components/LoginForm';
 
+type LoginSearch = {
+  redirect?: string;
+};
+
 export const Route = createFileRoute('/login')({
+  validateSearch: (search: Record<string, unknown>): LoginSearch => ({
+    redirect: typeof search.redirect === 'string' ? search.redirect : undefined,
+  }),
   component: LoginPage,
 });
 
 function LoginPage() {
+  const { redirect } = Route.useSearch();
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12 dark:bg-slate-950">
       <section
@@ -23,7 +32,7 @@ function LoginPage() {
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">Log in to manage your inventory.</p>
         </div>
 
-        <LoginForm />
+        <LoginForm redirectTo={redirect} />
       </section>
     </main>
   );
