@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { escapeHtml } from '../src/emails/layout.ts';
+import { escapeHtml } from '../../src/emails/layout.ts';
 import {
   emailChangeNotificationEmail,
   newEmailConfirmationEmail,
   passwordChangedEmail,
-} from '../src/emails/templates.ts';
+} from '../../src/emails/templates.ts';
 
 const at = new Date('2026-12-18T09:30:00Z');
 const hostileName = '<script>alert(1)</script> & "Ana"';

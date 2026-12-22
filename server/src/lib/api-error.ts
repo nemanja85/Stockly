@@ -3,7 +3,8 @@ export type ApiErrorCode =
   | 'NOT_FOUND'
   | 'CONFLICT'
   | 'INTERNAL_SERVER_ERROR'
-  | 'UNAUTHORIZED';
+  | 'UNAUTHORIZED'
+  | 'PAYLOAD_TOO_LARGE';
 
 export type ApiErrorBody = {
   error: {

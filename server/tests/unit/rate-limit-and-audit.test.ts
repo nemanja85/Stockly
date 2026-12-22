@@ -9,8 +9,8 @@ const prismaMock = vi.hoisted(() => ({
   auditLog: { create: vi.fn() },
 }));
 
-vi.mock('../src/lib/prisma.ts', () => ({ prisma: prismaMock }));
-vi.mock('../src/lib/mailer.ts', () => ({ sendMail: vi.fn().mockResolvedValue(undefined) }));
+vi.mock('../../src/lib/prisma.ts', () => ({ prisma: prismaMock }));
+vi.mock('../../src/lib/mailer.ts', () => ({ sendMail: vi.fn().mockResolvedValue(undefined) }));
 
 const origin = 'http://localhost:5173';
 const password = 'current-pass-1';
@@ -18,7 +18,7 @@ const password = 'current-pass-1';
 let server: Server;
 let baseUrl: string;
 let passwordHash: string;
-let signAccessToken: typeof import('../src/lib/jwt.ts').signAccessToken;
+let signAccessToken: typeof import('../../src/lib/jwt.ts').signAccessToken;
 
 beforeAll(async () => {
   vi.stubEnv('NODE_ENV', 'test');
@@ -29,8 +29,8 @@ beforeAll(async () => {
   vi.stubEnv('TRUST_PROXY', '1');
 
   passwordHash = await bcrypt.hash(password, 4);
-  ({ signAccessToken } = await import('../src/lib/jwt.ts'));
-  const { app } = await import('../src/app.ts');
+  ({ signAccessToken } = await import('../../src/lib/jwt.ts'));
+  const { app } = await import('../../src/app.ts');
 
   await new Promise<void>((resolve) => {
     server = app.listen(0, '127.0.0.1', () => resolve());

@@ -11,10 +11,10 @@ const prismaMock = vi.hoisted(() => ({
 }));
 const sendMailMock = vi.hoisted(() => vi.fn());
 
-vi.mock('../src/lib/prisma.ts', () => ({ prisma: prismaMock }));
-vi.mock('../src/lib/mailer.ts', () => ({ sendMail: sendMailMock }));
+vi.mock('../../src/lib/prisma.ts', () => ({ prisma: prismaMock }));
+vi.mock('../../src/lib/mailer.ts', () => ({ sendMail: sendMailMock }));
 
-type Service = typeof import('../src/features/users/email-change.service.ts');
+type Service = typeof import('../../src/features/users/email-change.service.ts');
 let service: Service;
 
 const password = 'current-pass-1';
@@ -23,7 +23,7 @@ let passwordHash: string;
 beforeAll(async () => {
   vi.stubEnv('CLIENT_ORIGIN', 'http://localhost:5173');
   passwordHash = await bcrypt.hash(password, 4);
-  service = await import('../src/features/users/email-change.service.ts');
+  service = await import('../../src/features/users/email-change.service.ts');
 });
 
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
