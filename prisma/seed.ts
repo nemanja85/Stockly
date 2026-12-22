@@ -1,3 +1,5 @@
+import bcrypt from 'bcrypt';
+
 import { prisma } from '../server/src/lib/prisma.js';
 
 const products = [
@@ -67,7 +69,39 @@ const products = [
   },
 ];
 
+/**
+ * Creates the account the Playwright tests log in with, as an admin so they can
+ * create and delete products. Skipped unless E2E_EMAIL and E2E_PASSWORD are set.
+ */
+async function seedE2eUser() {
+  const email = process.env.E2E_EMAIL?.trim().toLowerCase();
+  const password = process.env.E2E_PASSWORD;
+
+  if (!email || !password) {
+    console.info('E2E_EMAIL or E2E_PASSWORD not set; skipping the e2e account.');
+    return;
+  }
+
+  const passwordHash = await bcrypt.hash(password, 10);
+
+  // An existing account keeps its sessions unless its password actually changes.
+  const existing = await prisma.user.findUnique({ where: { email } });
+  const passwordMatches = existing ? await bcrypt.compare(password, existing.passwordHash) : false;
+
+  await prisma.user.upsert({
+    where: { email },
+    create: { name: 'E2E Admin', email, passwordHash, role: 'ADMIN' },
+    update: passwordMatches
+      ? { role: 'ADMIN' }
+      : { role: 'ADMIN', passwordHash, tokenVersion: { increment: 1 } },
+  });
+
+  console.info('Ensured the e2e account exists as an admin.');
+}
+
 async function main() {
+  await seedE2eUser();
+
   console.info('Seeding development products...');
 
   await prisma.$transaction(

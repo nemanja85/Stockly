@@ -164,7 +164,13 @@ pnpm test:e2e:ui
 pnpm exec playwright show-report
 ```
 
-Set `E2E_EMAIL` and `E2E_PASSWORD` to use a different test account. The account must exist in the database.
+The tests log in with `E2E_EMAIL` and `E2E_PASSWORD` from `.env.server`. That account must be an admin, because the tests create and delete products. `pnpm db:seed` creates it, or makes an existing account with that email an admin and sets its password to `E2E_PASSWORD`:
+
+```bash
+pnpm db:seed
+```
+
+The tests create and delete products in the database from `.env.server`, so point it at a development database.
 
 ### Run everything
 
