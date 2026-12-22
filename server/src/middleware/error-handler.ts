@@ -7,6 +7,21 @@ function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError;
 }
 
+/** Errors express.json() raises for a body it can't read. */
+function bodyParserError(error: unknown): ApiErrorBody & { status: number } | null {
+  const type = (error as { type?: unknown } | null)?.type;
+
+  if (type === 'entity.parse.failed') {
+    return { status: 400, error: { code: 'VALIDATION_ERROR', message: 'Request body is not valid JSON.' } };
+  }
+
+  if (type === 'entity.too.large') {
+    return { status: 413, error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request body is too large.' } };
+  }
+
+  return null;
+}
+
 export function errorHandler(
   error: unknown,
   request: Request,
@@ -29,6 +44,14 @@ export function errorHandler(
     };
 
     response.status(error.status).json(body);
+
+    return;
+  }
+
+  const parserError = bodyParserError(error);
+
+  if (parserError) {
+    response.status(parserError.status).json({ error: parserError.error });
 
     return;
   }

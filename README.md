@@ -124,6 +124,22 @@ pnpm test src/components/Button.test.tsx
 pnpm test -t "loading"
 ```
 
+### Backend integration tests (Vitest)
+
+These run the real API against Postgres: auth, users, products, stock and the inventory summary. Unit tests for the client and server run with `pnpm test:run` and need no database.
+
+1. Create a separate database whose name ends in `_test`. The tests empty every table before each test, and refuse to run against any other name.
+
+   ```bash
+   createdb stockly_test
+   ```
+
+2. Run the tests. Migrations are applied automatically.
+
+   ```bash
+   TEST_DATABASE_URL="postgresql://user:password@localhost:5432/stockly_test?schema=public" pnpm test:integration
+   ```
+
 ### End-to-end tests (Playwright)
 
 E2E tests live in `e2e/` and run only through Playwright. Playwright starts the client and server with `pnpm dev:all` automatically, or reuses them if they are already running.

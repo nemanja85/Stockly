@@ -14,12 +14,12 @@ const prismaMock = vi.hoisted(() => ({
 
 const sendMailMock = vi.hoisted(() => vi.fn());
 
-vi.mock('../src/lib/prisma.ts', () => ({ prisma: prismaMock }));
-vi.mock('../src/lib/mailer.ts', () => ({ sendMail: sendMailMock }));
+vi.mock('../../src/lib/prisma.ts', () => ({ prisma: prismaMock }));
+vi.mock('../../src/lib/mailer.ts', () => ({ sendMail: sendMailMock }));
 
-type AuthService = typeof import('../src/features/auth/auth.service.ts');
-type Jwt = typeof import('../src/lib/jwt.ts');
-type UsersService = typeof import('../src/features/users/users.service.ts');
+type AuthService = typeof import('../../src/features/auth/auth.service.ts');
+type Jwt = typeof import('../../src/lib/jwt.ts');
+type UsersService = typeof import('../../src/features/users/users.service.ts');
 
 let auth: AuthService;
 let tokens: Jwt;
@@ -28,9 +28,9 @@ let users: UsersService;
 beforeAll(async () => {
   vi.stubEnv('JWT_SECRET', JWT_SECRET);
   vi.stubEnv('JWT_EXPIRES_IN', '15m');
-  tokens = await import('../src/lib/jwt.ts');
-  auth = await import('../src/features/auth/auth.service.ts');
-  users = await import('../src/features/users/users.service.ts');
+  tokens = await import('../../src/lib/jwt.ts');
+  auth = await import('../../src/features/auth/auth.service.ts');
+  users = await import('../../src/features/users/users.service.ts');
 });
 
 beforeEach(() => {
@@ -139,11 +139,11 @@ describe('changePassword', () => {
 });
 
 describe('change password input', () => {
-  type Validation = typeof import('../src/features/users/validation.ts');
+  type Validation = typeof import('../../src/features/users/validation.ts');
   let schema: Validation['changePasswordSchema'];
 
   beforeAll(async () => {
-    ({ changePasswordSchema: schema } = await import('../src/features/users/validation.ts'));
+    ({ changePasswordSchema: schema } = await import('../../src/features/users/validation.ts'));
   });
 
   it('rejects a new password shorter than 8 characters', () => {

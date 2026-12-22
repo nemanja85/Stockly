@@ -14,11 +14,10 @@ export async function getInventorySummary(): Promise<InventorySummaryDto> {
       }),
       prisma.product.count({
         where: {
+          // Same rule as the product list: in stock, but at or below its threshold.
           quantity: {
             gt: 0,
-          },
-          lowStockThreshold: {
-            gt: 0,
+            lte: prisma.product.fields.lowStockThreshold,
           },
         },
       }),

@@ -68,10 +68,25 @@ export async function listProducts(
   };
 }
 
+const duplicateSkuMessage = 'A product with this SKU already exists.';
+
+function isUniqueViolation(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
+}
+
 export async function createProductRecord(
   input: CreateProductInput,
 ): Promise<ProductDto> {
   const product = await prisma.$transaction(async (tx) => {
+    const existingSku = await tx.product.findUnique({
+      where: { sku: input.sku },
+      select: { id: true },
+    });
+
+    if (existingSku) {
+      throw ApiError.conflict(duplicateSkuMessage);
+    }
+
     const createdProduct = await tx.product.create({
       data: {
         name: input.name,
@@ -97,6 +112,9 @@ export async function createProductRecord(
     }
 
     return createdProduct;
+  }).catch((error: unknown) => {
+    // Another request created the same SKU after the check above.
+    throw isUniqueViolation(error) ? ApiError.conflict(duplicateSkuMessage) : error;
   });
 
   return serializeProduct(product);
@@ -114,10 +132,14 @@ export async function updateProductRecord(
     throw ApiError.notFound('Product not found.');
   }
 
-  const product = await prisma.product.update({
-    where: { id: productId },
-    data: input,
-  });
+  const product = await prisma.product
+    .update({
+      where: { id: productId },
+      data: input,
+    })
+    .catch((error: unknown) => {
+      throw isUniqueViolation(error) ? ApiError.conflict(duplicateSkuMessage) : error;
+    });
 
   return serializeProduct(product);
 }
