@@ -24,7 +24,7 @@
     "typecheck": "npm run typecheck:client && npm run typecheck:server",
     "typecheck:client": "tsc -b --noEmit",
     "typecheck:server": "tsc -p server/tsconfig.json --noEmit && tsc -p server/tests/tsconfig.json",
-    "test": "vitest",
+    "test": "vitest --project client --project server",
     "test:run": "vitest run --project client --project server",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
