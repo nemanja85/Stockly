@@ -42,7 +42,7 @@ A modern, full-stack inventory management application designed to help you track
 ### Prerequisites
 
 - [Node.js](https://nodejs.org/) (v20 or higher)
-- [pnpm](https://pnpm.io/) (recommended) or `npm`
+- npm (comes with Node.js)
 - Database (e.g., PostgreSQL, SQLite) configured for Prisma
 
 ### Installation
@@ -57,7 +57,7 @@ A modern, full-stack inventory management application designed to help you track
 2. **Install dependencies:**
 
    ```bash
-   pnpm install
+   npm install
    ```
 
 3. **Environment setup:** copy the example environment file and add your database connection string.
@@ -71,20 +71,20 @@ A modern, full-stack inventory management application designed to help you track
 4. **Database setup (Prisma):** generate the Prisma client and run the migrations.
 
    ```bash
-   pnpm db:generate
-   pnpm db:migrate
+   npm run db:generate
+   npm run db:migrate
    ```
 
    Optionally, fill the database with sample data:
 
    ```bash
-   pnpm db:seed
+   npm run db:seed
    ```
 
 5. **Start the app (client and server together):**
 
    ```bash
-   pnpm dev:all
+   npm run dev:all
    ```
 
    The app will be available at [http://localhost:5173](http://localhost:5173).
@@ -102,8 +102,8 @@ A modern, full-stack inventory management application designed to help you track
 Use these in two terminals if you want separate logs:
 
 ```bash
-pnpm dev:server   # backend (tsx watch, reads .env.server)
-pnpm dev:client   # frontend (Vite)
+npm run dev:server   # backend (tsx watch, reads .env.server)
+npm run dev:client   # frontend (Vite)
 ```
 
 ## 🧪 Running Tests
@@ -112,21 +112,21 @@ pnpm dev:client   # frontend (Vite)
 
 ```bash
 # Watch mode (re-runs tests related to changed files)
-pnpm test
+npm test
 
 # Single run, useful for CI and before committing
-pnpm test:run
+npm run test:run
 
 # Run one test file
-pnpm test src/components/Button.test.tsx
+npm test -- src/components/Button.test.tsx
 
 # Run tests whose name matches a pattern
-pnpm test -t "loading"
+npm test -- -t "loading"
 ```
 
 ### Backend integration tests (Vitest)
 
-These run the real API against Postgres: auth, users, products, stock and the inventory summary. Unit tests for the client and server run with `pnpm test:run` and need no database.
+These run the real API against Postgres: auth, users, products, stock and the inventory summary. Unit tests for the client and server run with `npm run test:run` and need no database.
 
 1. Create a separate database whose name ends in `_test`. The tests empty every table before each test, and refuse to run against any other name.
 
@@ -137,37 +137,37 @@ These run the real API against Postgres: auth, users, products, stock and the in
 2. Run the tests. Migrations are applied automatically.
 
    ```bash
-   TEST_DATABASE_URL="postgresql://user:password@localhost:5432/stockly_test?schema=public" pnpm test:integration
+   TEST_DATABASE_URL="postgresql://user:password@localhost:5432/stockly_test?schema=public" npm run test:integration
    ```
 
 ### End-to-end tests (Playwright)
 
-E2E tests live in `e2e/` and run only through Playwright. Playwright starts the client and server with `pnpm dev:all` automatically, or reuses them if they are already running.
+E2E tests live in `e2e/` and run only through Playwright. Playwright starts the client and server with `npm run dev:all` automatically, or reuses them if they are already running.
 
 ```bash
 # Install browsers (first time only)
-pnpm exec playwright install
+npx playwright install
 
 # Run all e2e tests
-pnpm test:e2e
+npm run test:e2e
 
 # Run one e2e file
-pnpm test:e2e e2e/products-create.spec.ts
+npm run test:e2e -- e2e/products-create.spec.ts
 
 # Run e2e tests whose name matches a pattern
-pnpm test:e2e -g "creates a product"
+npm run test:e2e -- -g "creates a product"
 
 # Open the interactive UI mode
-pnpm test:e2e:ui
+npm run test:e2e:ui
 
 # Open the last HTML report
-pnpm exec playwright show-report
+npx playwright show-report
 ```
 
-The tests log in with `E2E_EMAIL` and `E2E_PASSWORD` from `.env.server`. That account must be an admin, because the tests create and delete products. `pnpm db:seed` creates it, or makes an existing account with that email an admin and sets its password to `E2E_PASSWORD`:
+The tests log in with `E2E_EMAIL` and `E2E_PASSWORD` from `.env.server`. That account must be an admin, because the tests create and delete products. `npm run db:seed` creates it, or makes an existing account with that email an admin and sets its password to `E2E_PASSWORD`:
 
 ```bash
-pnpm db:seed
+npm run db:seed
 ```
 
 The tests create and delete products in the database from `.env.server`, so point it at a development database.
@@ -175,7 +175,7 @@ The tests create and delete products in the database from `.env.server`, so poin
 ### Run everything
 
 ```bash
-pnpm test:run && pnpm test:e2e
+npm run test:run && npm run test:e2e
 ```
 
 ## 📁 Project Structure
@@ -241,7 +241,6 @@ stockly/
 │   ├── main.tsx                      # App entry point
 │   └── router.ts                     # Router configuration
 ├── package.json
-├── pnpm-workspace.yaml
 └── vite.config.ts                    # Vite and Vitest configuration (jsdom, setupFiles)
 ```
 

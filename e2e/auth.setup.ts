@@ -1,4 +1,4 @@
-import { expect, test as setup } from 'playwright/test';
+import { expect, test as setup } from '@playwright/test';
 
 const authFile = 'e2e/.auth/user.json';
 const email = process.env.E2E_EMAIL;
