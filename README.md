@@ -16,34 +16,29 @@ A modern, full-stack inventory management application designed to help you track
 
 ## ✨ Features
 
-- **Product Management:** View a detailed list of all products, including SKU, category, and price.
-- **Real-time Inventory Tracking:** Automatically calculates total units, stock value, low-stock alerts, and out-of-stock items.
-- **Smart Filtering:** Search by name, SKU, or category, and filter by stock status (In stock, Low stock, Out of stock).
-- **Modern UI/UX:** Clean, responsive interface built with Tailwind CSS, featuring dark mode support.
-- **Type-Safe Routing:** Powered by TanStack Router for robust and scalable navigation.
-- **Server-Side Data:** Integration with a Node.js/Prisma backend for reliable data persistence.
+- **Dashboard:** total products, inventory value, and low-stock and out-of-stock alerts, with stock level charts.
+- **Products:** list and search products by name, SKU or category, view details, and create and edit products. The API can also delete them.
+- **Stock tracking:** each product's stock status (in stock, low stock, out of stock) comes from its quantity and low-stock threshold. The Stock page filters by status. The API also records stock movements (receiving, shipments, adjustments) with a full history.
+- **Accounts:** sign up, log in, change your password (which signs out your other devices) and change your email through a confirmation link.
+- **Roles:** admins manage the product catalog. Users can view products and adjust stock.
+- **Security:** `httpOnly` session cookies, origin checks on every change, rate limits on sign-in and account changes, and an audit log of security events.
+- **Modern UI:** responsive Tailwind CSS interface with dark mode.
 
 ## 🛠️ Tech Stack
 
-**Frontend:**
+**Frontend:** [React](https://react.dev/) 19, [TypeScript](https://www.typescriptlang.org/), [Vite](https://vite.dev/), [Tailwind CSS](https://tailwindcss.com/), [TanStack Router](https://tanstack.com/router), [TanStack Query](https://tanstack.com/query), [Zustand](https://zustand.docs.pmnd.rs/), [React Hook Form](https://react-hook-form.com/)
 
-- [React](https://reactjs.org/) + [TypeScript](https://www.typescriptlang.org/)
-- [Vite](https://vitejs.dev/) (Build tool)
-- [Tailwind CSS](https://tailwindcss.com/) (Styling)
-- [TanStack Router](https://tanstack.com/router) (Routing)
-- [TanStack Query](https://tanstack.com/query) (Data fetching)
+**Backend:** [Node.js](https://nodejs.org/), [Express](https://expressjs.com/) 5, [Prisma](https://www.prisma.io/) 7, [PostgreSQL](https://www.postgresql.org/), [Zod](https://zod.dev/), JWT session cookies, [Nodemailer](https://nodemailer.com/)
 
-**Backend:**
+**Testing:** [Vitest](https://vitest.dev/), [Testing Library](https://testing-library.com/), [Playwright](https://playwright.dev/)
 
-- [Node.js](https://nodejs.org/)
-- [Prisma](https://www.prisma.io/) (ORM)
-- REST API
+## 🚀 Getting Started
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) (v20 or higher)
-- npm (comes with Node.js)
-- Database (e.g., PostgreSQL, SQLite) configured for Prisma
+- [Node.js](https://nodejs.org/) 20.19 or newer (or 22.12 or newer), with npm. This project uses npm only.
+- [PostgreSQL](https://www.postgresql.org/)
+- [Docker](https://www.docker.com/) (optional), to run Mailpit for development email
 
 ### Installation
 
@@ -60,22 +55,20 @@ A modern, full-stack inventory management application designed to help you track
    npm install
    ```
 
-3. **Environment setup:** copy the example environment file and add your database connection string.
+3. **Configure the server:** copy the example environment file, then fill it in. See [Environment variables](#environment-variables).
 
    ```bash
    cp .env.server.example .env.server
    ```
 
-   Then open `.env.server` and set your database URL.
-
-4. **Database setup (Prisma):** generate the Prisma client and run the migrations.
+4. **Set up the database:** generate the Prisma client and run the migrations.
 
    ```bash
    npm run db:generate
    npm run db:migrate
    ```
 
-   Optionally, fill the database with sample data:
+   Optionally, add sample products and the e2e admin account:
 
    ```bash
    npm run db:seed
@@ -87,15 +80,15 @@ A modern, full-stack inventory management application designed to help you track
    npm run dev:all
    ```
 
-   The app will be available at [http://localhost:5173](http://localhost:5173).
+   The app runs at [http://localhost:5173](http://localhost:5173) and the API at [http://localhost:3000/api](http://localhost:3000/api/health). Open the app and create an account; new accounts get the `USER` role.
 
-6. **Email in development (optional):** start [Mailpit](https://mailpit.axllent.org/) to catch the emails the server sends, such as password change notifications.
+6. **Email in development (optional):** start [Mailpit](https://mailpit.axllent.org/) to catch the emails the server sends, such as password change notices and email confirmation links.
 
    ```bash
    docker compose up -d mailpit
    ```
 
-   Keep `SMTP_URL=smtp://localhost:1025` in `.env.server` and open [http://localhost:8025](http://localhost:8025) to read them. Without `SMTP_URL`, emails are printed to the server log instead. In production, set `SMTP_URL` to your provider's SMTP server (Resend, Postmark or any other).
+   Set `SMTP_URL=smtp://localhost:1025` in `.env.server` and open [http://localhost:8025](http://localhost:8025) to read them. Without `SMTP_URL`, emails are printed to the server log instead.
 
 ### Running client and server separately
 
@@ -106,9 +99,50 @@ npm run dev:server   # backend (tsx watch, reads .env.server)
 npm run dev:client   # frontend (Vite)
 ```
 
+### Environment variables
+
+The server reads `.env.server`. It checks the values on startup and stops with a list of the invalid ones.
+
+| Variable                    | Required              | Description                                                                                                                                                               |
+| --------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`              | Yes                   | PostgreSQL connection URL                                                                                                                                                 |
+| `CLIENT_ORIGIN`             | Yes                   | The client's URL, e.g. `http://localhost:5173`. Used for the origin check and in email links                                                                              |
+| `CORS_ALLOWED_ORIGINS`      | Yes                   | Comma-separated origins allowed to call the API from a browser                                                                                                            |
+| `JWT_SECRET`                | Yes                   | Secret for signing session tokens. Use a long random value, e.g. `openssl rand -base64 32`                                                                                |
+| `JWT_EXPIRES_IN`            | No                    | Session length, e.g. `15m` or `8h`. Default `15m`                                                                                                                         |
+| `NODE_ENV`                  | No                    | `development`, `test` or `production`. Default `development`                                                                                                              |
+| `PORT`                      | No                    | API port. Default `3000`                                                                                                                                                  |
+| `SMTP_URL`                  | No                    | SMTP server for email, e.g. `smtp://localhost:1025` for Mailpit, or your provider's URL in production. Leave it out entirely when unused; an empty value fails validation |
+| `MAIL_FROM`                 | No                    | Sender address. Default `Stockly <no-reply@stockly.local>`                                                                                                                |
+| `TRUST_PROXY`               | No                    | Number of reverse proxies in front of the API. Set it behind a proxy so rate limits see real client IPs. Default `0`                                                      |
+| `E2E_EMAIL`, `E2E_PASSWORD` | For e2e tests         | The admin account the e2e tests log in with. `npm run db:seed` creates it                                                                                                 |
+| `TEST_DATABASE_URL`         | For integration tests | A separate database whose name ends in `_test`                                                                                                                            |
+
+The client reads `VITE_API_URL` (default `http://localhost:3000/api`) and `VITE_API_BASE_URL` (default `http://localhost:3000`) at build time. You only need them when the API runs somewhere else.
+
+### Scripts
+
+| Script                 | What it does                                               |
+| ---------------------- | ---------------------------------------------------------- |
+| `npm run dev:all`      | Start the client and server with live reload               |
+| `npm run build`        | Build the client (`dist/`) and the server (`server/dist/`) |
+| `npm run start:server` | Run the built server                                       |
+| `npm run db:migrate`   | Create and apply migrations in development                 |
+| `npm run db:deploy`    | Apply existing migrations (production, CI)                 |
+| `npm run db:seed`      | Add sample products and the e2e admin account              |
+| `npm run db:studio`    | Browse the database in Prisma Studio                       |
+| `npm run lint`         | Run ESLint                                                 |
+| `npm run typecheck`    | Type-check the client and server                           |
+
+## 📚 API
+
+The REST API is documented in [docs/API.md](docs/API.md): authentication with session cookies, roles and permissions, rate limits, the error format, and every endpoint with its request and response.
+
 ## 🧪 Running Tests
 
 ### Unit and component tests (Vitest)
+
+These cover React components and screens (with the API layer mocked) and the server's logic. They need no database.
 
 ```bash
 # Watch mode (re-runs tests related to changed files)
@@ -170,7 +204,7 @@ The tests log in with `E2E_EMAIL` and `E2E_PASSWORD` from `.env.server`. That ac
 npm run db:seed
 ```
 
-The tests create and delete products in the database from `.env.server`, so point it at a development database.
+The tests create and delete products, and temporary user accounts for the account settings tests, in the database from `.env.server`. Point it at a development database.
 
 ### Run everything
 
@@ -182,66 +216,38 @@ npm run test:run && npm run test:e2e
 
 ```text
 stockly/
-├── prisma/                          # Database schema and seeding
-│   ├── schema.prisma                # Prisma schema definition
-│   └── seed.ts                      # Database seeding script
-├── public/                          # Static assets (images, icons)
-├── server/                          # Backend Node.js application
-│   ├── dist/                        # Compiled backend code
-│   └── src/
-│       ├── config/                  # Server configuration (env, etc.)
-│       ├── features/                # Feature-based modules
-│       │   ├── auth/
-│       │   ├── inventory/
-│       │   ├── products/
-│       │   └── users/
-│       ├── generated/               # Prisma client output
-│       ├── lib/                     # Shared utilities and helpers
-│       │   ├── api-error.ts
-│       │   ├── jwt.ts
-│       │   ├── prisma.ts
-│       │   └── validate.ts
-│       ├── middleware/               # Express middlewares
-│       │   ├── error-handler.ts
-│       │   ├── login-rate-limit.ts
-│       │   ├── require-auth.ts
-│       │   ├── require-permission.ts
-│       │   ├── require-trusted-origin.ts
-│       │   └── validation.ts
-│       ├── app.ts                    # Express app setup
-│       └── index.ts                  # Server entry point
-├── src/                              # Frontend React application (Vite)
-│   ├── assets/                       # Static assets
-│   ├── components/                   # Reusable UI components
-│   │   ├── Button.tsx
-│   │   ├── Button.test.tsx           # Button variants, disabled and loading tests
-│   │   ├── Input.tsx
-│   │   ├── Input.test.tsx            # Input accessibility and error tests
-│   │   ├── FormField/
-│   │   │   ├── FormField.tsx
-│   │   │   └── FormField.test.tsx    # FormField label, description and error tests
-│   │   └── ThemeToggle/
-│   │       ├── ThemeToggle.tsx
-│   │       └── ThemeToggle.test.tsx  # Theme toggle interaction tests
-│   ├── features/                     # Feature-based modules
-│   ├── lib/                          # Shared utilities
-│   ├── routes/                       # TanStack Router pages
-│   │   ├── _protected/               # Protected routes
-│   │   ├── __root.tsx                # Root layout
-│   │   ├── _protected.tsx            # Auth guard
-│   │   ├── index.tsx                 # Dashboard
-│   │   ├── login.tsx
-│   │   └── register.tsx
-│   ├── stores/                       # Global state (Zustand)
-│   │   ├── auth-store.ts
-│   │   ├── theme.ts
-│   │   └── theme.test.ts             # Theme store and persistence tests
-│   ├── test/                         # Test setup
-│   │   └── setup.ts                  # jest-dom matchers and automatic cleanup
-│   ├── main.tsx                      # App entry point
-│   └── router.ts                     # Router configuration
-├── package.json
-└── vite.config.ts                    # Vite and Vitest configuration (jsdom, setupFiles)
+├── docs/
+│   └── API.md                  # REST API reference
+├── e2e/                        # Playwright end-to-end tests
+├── prisma/
+│   ├── migrations/             # Database migrations
+│   ├── schema.prisma           # Database schema
+│   └── seed.ts                 # Sample products and the e2e admin account
+├── server/
+│   ├── src/
+│   │   ├── config/             # Environment, CORS, session cookie and role permissions
+│   │   ├── emails/             # Email layout and templates
+│   │   ├── features/           # auth, users, products, inventory and audit modules
+│   │   ├── generated/          # Prisma client (generated, not committed)
+│   │   ├── lib/                # Errors, JWT, mailer, Prisma client and validation helpers
+│   │   ├── middleware/         # Auth, permissions, origin check, rate limits and error handler
+│   │   ├── app.ts              # Express app and routes
+│   │   └── index.ts            # Server entry point
+│   └── tests/
+│       ├── unit/               # Server unit tests
+│       └── integration/        # API tests against a real database
+├── src/
+│   ├── components/             # Shared UI components and the app layout
+│   ├── features/               # account, auth, products and stock: API calls and components
+│   ├── lib/                    # Shared client helpers
+│   ├── routes/                 # TanStack Router pages (_protected/ needs a session)
+│   ├── stores/                 # Zustand stores for auth and theme
+│   ├── test/                   # Vitest setup and the renderWithProviders helper
+│   ├── main.tsx                # Client entry point
+│   └── router.ts               # Router configuration
+├── compose.yaml                # Mailpit for development email
+├── playwright.config.ts
+└── vite.config.ts              # Vite and Vitest configuration
 ```
 
 ## 📄 License
