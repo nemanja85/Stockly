@@ -394,6 +394,8 @@ A product looks like this:
 
 `201 Created`: `{ "data": Product }`
 
+A starting `quantity` above 0 is recorded as the product's first stock movement: a `RECEIVING` movement with the reason `Initial stock`.
+
 | Status | When                                      |
 | ------ | ----------------------------------------- |
 | 400    | Invalid body                              |

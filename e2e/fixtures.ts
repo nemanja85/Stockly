@@ -1,8 +1,8 @@
 import { test as base, expect, type Page } from '@playwright/test';
 
-const productsApiUrl = 'http://localhost:3000/api/products';
+export const productsApiUrl = 'http://localhost:3000/api/products';
 // The API rejects state-changing requests that don't come from the client origin.
-const headers = { Origin: 'http://localhost:5173' };
+export const headers = { Origin: 'http://localhost:5173' };
 
 class ProductsPage {
   constructor(public readonly page: Page) { }
@@ -16,13 +16,22 @@ class ProductsPage {
   }
 }
 
-type Product = { id: string; name: string; sku: string };
+type Product = { id: string; name: string; sku: string; quantity: number };
+
+export type StockAdjustment = {
+  type: 'RECEIVING' | 'SHIPMENT' | 'ADJUSTMENT';
+  quantityChange: number;
+  reason?: string;
+  note?: string;
+};
 
 type Fixtures = {
   productsPage: ProductsPage;
   /** Deletes the product when the test ends, even if the test fails. */
   deleteAfterTest: (productId: string) => void;
   createProduct: (overrides?: Record<string, unknown>) => Promise<Product>;
+  /** Records a stock movement through the API and returns the updated product. */
+  adjustStock: (productId: string, adjustment: StockAdjustment) => Promise<Product>;
 };
 
 export const test = base.extend<Fixtures>({
@@ -62,6 +71,19 @@ export const test = base.extend<Fixtures>({
 
       const { data: product } = (await response.json()) as { data: Product };
       deleteAfterTest(product.id);
+      return product;
+    });
+  },
+
+  adjustStock: async ({ request }, provide) => {
+    await provide(async (productId, { reason = 'E2E stock adjustment', ...adjustment }) => {
+      const response = await request.post(`${productsApiUrl}/${productId}/stock-adjustments`, {
+        headers,
+        data: { reason, ...adjustment },
+      });
+      expect(response.status(), await response.text()).toBe(200);
+
+      const { data: product } = (await response.json()) as { data: Product };
       return product;
     });
   },
