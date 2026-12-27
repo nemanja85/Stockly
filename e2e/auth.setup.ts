@@ -10,8 +10,8 @@ if (!email || !password) {
 
 setup('authenticate', async ({ page }) => {
   await page.goto('/login');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill(password);
+  await page.getByRole('textbox', { name: 'Email', exact: true }).fill(email);
+  await page.getByLabel(/^Password/).fill(password);
 
   const loginResponse = page.waitForResponse(
     (response) => response.request().method() === 'POST' && response.url().endsWith('/api/auth/login'),
