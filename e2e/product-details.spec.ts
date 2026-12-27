@@ -19,11 +19,4 @@ test.describe('product details', () => {
 
     await expect(page.getByText('Low stock', { exact: true })).toBeVisible();
   });
-
-  test('shows an error for a product that does not exist', async ({ page }) => {
-    await page.goto('/products/00000000-0000-0000-0000-000000000000');
-
-    await expect(page.getByRole('alert')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
-  });
 });

@@ -7,8 +7,8 @@ const sessionUrl = 'http://localhost:3000/api/auth/session';
 test.use({ storageState: { cookies: [], origins: [] } });
 
 async function logIn(page: Page) {
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill(password);
+  await page.getByRole('textbox', { name: 'Email', exact: true }).fill(email);
+  await page.getByLabel(/^Password/).fill(password);
   await page.getByRole('button', { name: 'Log in' }).click();
 }
 

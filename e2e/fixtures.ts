@@ -48,7 +48,8 @@ export const test = base.extend<Fixtures>({
 
     for (const id of ids) {
       const response = await request.delete(`${productsApiUrl}/${id}`, { headers });
-      expect.soft(response.status(), `delete product ${id}`).toBe(204);
+      // 404 means the test already deleted it.
+      expect.soft([204, 404], `delete product ${id}`).toContain(response.status());
     }
   },
 
