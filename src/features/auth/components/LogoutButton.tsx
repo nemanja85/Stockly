@@ -1,7 +1,9 @@
 import { useNavigate } from '@tanstack/react-router';
 
 import { Button } from '../../../components/Button';
+import { getErrorMessage } from '../../../lib/api-client';
 import { useAuthStore } from '../../../stores/auth-store';
+import { notify } from '../../../stores/notifications';
 
 export function LogoutButton() {
   const navigate = useNavigate();
@@ -15,12 +17,14 @@ export function LogoutButton() {
       return;
     }
 
-  try {
-    await logout();
-  } catch {
-    return;
-  }
-  
+    try {
+      await logout();
+    } catch (error) {
+      // You are still logged in, so say so instead of failing silently.
+      notify(`Couldn't log out. ${getErrorMessage(error)}`);
+      return;
+    }
+
     await navigate({
       to: '/login',
       replace: true,

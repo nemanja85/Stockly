@@ -1,13 +1,5 @@
 export type UserRole = 'USER' | 'ADMIN';
 
-export type ApiErrorResponse = {
-  error: {
-    code: string;
-    message: string;
-    details?: unknown;
-  };
-}
-
 export type AuthUser = {
   id: string;
   name: string;

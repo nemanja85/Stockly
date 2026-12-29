@@ -23,6 +23,7 @@ function NewProductPage() {
   });
 
   const createProductMutation = useMutation({
+    meta: { showsOwnError: true },
     mutationFn: createProduct,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['products'] });

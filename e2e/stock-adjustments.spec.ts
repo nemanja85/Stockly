@@ -89,6 +89,33 @@ test.describe('inventory after stock adjustments', () => {
     await expect(row).toHaveCount(0);
   });
 
+  test('the stock form on the edit page records an adjustment', async ({ page, request, createProduct }) => {
+    const product = await createProduct({ quantity: 5, lowStockThreshold: 2 });
+
+    await page.goto(`/products/${product.id}/edit`);
+    await page.getByLabel(/^Quantity change/).fill('-2');
+    await page.getByLabel(/^Note/).fill('Damaged in transit');
+    await page.getByRole('button', { name: 'Update stock' }).click();
+
+    await expect(page.getByText('Stock updated. New quantity: 3.')).toBeVisible();
+
+    const history = await request.get(`${productsApiUrl}/${product.id}/stock-movements`);
+    const { data: movements } = (await history.json()) as { data: StockMovement[] };
+    expect(movements[0]).toMatchObject({
+      type: 'ADJUSTMENT',
+      reason: 'Damaged in transit',
+      quantityChange: -2,
+      quantityBefore: 5,
+      quantityAfter: 3,
+    });
+
+    // The API's validation message reaches the form.
+    await page.getByLabel(/^Quantity change/).fill('1');
+    await page.getByLabel(/^Note/).fill('x'.repeat(121));
+    await page.getByRole('button', { name: 'Update stock' }).click();
+    await expect(page.getByText('Request body validation failed.')).toBeVisible();
+  });
+
   test('a rejected adjustment leaves the inventory unchanged', async ({ page, request, createProduct }) => {
     const product = await createProduct({ quantity: 5, lowStockThreshold: 2 });
 

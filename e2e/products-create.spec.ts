@@ -56,7 +56,7 @@ test.describe('product creation', () => {
     await page.getByLabel('Low stock threshold').fill('1');
     await page.getByRole('button', { name: 'Create product' }).click();
 
-    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveText('A product with this SKU already exists.');
     await expect(page).toHaveURL(/\/products\/new$/);
   });
 });

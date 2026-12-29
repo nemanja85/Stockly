@@ -14,6 +14,7 @@ import { useState } from 'react';
 import { Button } from '../../../components/Button';
 import { Skeleton } from '../../../components/Skeleton';
 import { fetchProducts } from '../../../features/products/api';
+import { getErrorMessage } from '../../../lib/api-client';
 import type { Product } from '../../../features/types';
 
 export const Route = createFileRoute('/_protected/products/')({
@@ -79,7 +80,7 @@ function ProductsPage() {
   const [search, setSearch] = useState('');
   const [sorting, setSorting] = useState<SortingState>([]);
 
-  const { data, isLoading, isError, isFetching, refetch } = useQuery({
+  const { data, error, isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ['products'],
     queryFn: fetchProducts,
   });
@@ -131,7 +132,7 @@ function ProductsPage() {
         className="space-y-4 rounded-xl border border-red-200 bg-red-50 p-6 dark:border-red-500/30 dark:bg-red-500/10"
       >
         <h1 className="text-lg font-semibold text-red-800 dark:text-red-300">Couldn't load products</h1>
-        <p className="text-sm text-red-700 dark:text-red-300">Something went wrong while fetching the product list.</p>
+        <p className="text-sm text-red-700 dark:text-red-300">{getErrorMessage(error)}</p>
         <Button variant="secondary" onClick={() => refetch()} disabled={isFetching}>
           {isFetching ? 'Retrying…' : 'Try again'}
         </Button>
