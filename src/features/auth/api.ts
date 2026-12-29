@@ -1,98 +1,30 @@
-import type {
-  ApiErrorResponse,
-  AuthSession,
-  LoginInput,
-  LoginResponse,
-  LoginResult,
-  RegisterInput,
-  SessionResponse
-} from './types';
+import { api, isApiError } from '../../lib/api-client';
+import type { AuthSession, LoginInput, LoginResult, RegisterInput } from './types';
 
-export const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000'
-).replace(/\/+$/, '');
+// A 401 from these endpoints is an answer (wrong credentials, no session), not an ended session.
+const ownSessionCheck = { skipSessionCheck: true };
 
-async function createRequestError(
-  response: Response,
-  fallbackMessage: string,
-): Promise<Error> {
-  try {
-    const result = (await response.json()) as ApiErrorResponse;
-
-    return new Error(result.error?.message || fallbackMessage);
-  } catch {
-    return new Error(fallbackMessage);
-  }
+export function login(input: LoginInput): Promise<LoginResult> {
+  return api.post<LoginResult>('/auth/login', input, ownSessionCheck);
 }
 
-export async function login(
-  input: LoginInput,
-): Promise<LoginResult> {
-  const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(input),
-  });
-
-  if (!response.ok) {
-    throw await createRequestError(response, 'Unable to log in.');
-  }
-
-  const result = (await response.json()) as LoginResponse;
-
-  return result.data;
-}
-
+/** The signed-in user, or null when there is no valid session. */
 export async function getSession(): Promise<AuthSession | null> {
-  const response = await fetch(`${API_BASE_URL}/api/auth/session`, {
-    credentials: 'include',
-    cache: 'no-store',
-  });
+  try {
+    return await api.get<AuthSession>('/auth/session', ownSessionCheck);
+  } catch (error) {
+    if (isApiError(error) && error.status === 401) {
+      return null;
+    }
 
-  if (response.status === 401) {
-    return null;
-  }
-
-  if (!response.ok) {
-    throw await createRequestError(
-      response,
-      'Unable to validate your session.',
-    );
-  }
-
-  const result = (await response.json()) as SessionResponse;
-
-  return result.data;
-}
-
-export async function logout(): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/api/auth/logout`, {
-    method: 'POST',
-    credentials: 'include',
-  });
-
-  if (!response.ok) {
-    throw await createRequestError(response, 'Unable to log out.');
+    throw error;
   }
 }
 
-export async function register(data: RegisterInput): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/api/users`,{
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(data),
-  });
-
-  if(!response.ok) {
-    throw await createRequestError(
-      response,
-      'Unable to create your account',
-    )
-  }
+export function logout(): Promise<void> {
+  return api.send('POST', '/auth/logout', undefined, ownSessionCheck);
 }
 
+export function register(data: RegisterInput): Promise<void> {
+  return api.send('POST', '/users', data, ownSessionCheck);
+}

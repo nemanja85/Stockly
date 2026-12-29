@@ -18,9 +18,10 @@ A modern, full-stack inventory management application designed to help you track
 
 - **Dashboard:** total products, inventory value, and low-stock and out-of-stock alerts, with stock level charts.
 - **Products:** list and search products by name, SKU or category, view details, and create and edit products. The API can also delete them.
-- **Stock tracking:** each product's stock status (in stock, low stock, out of stock) comes from its quantity and low-stock threshold. The Stock page filters by status. The API also records stock movements (receiving, shipments, adjustments) with a full history.
+- **Stock tracking:** each product's stock status (in stock, low stock, out of stock) comes from its quantity and low-stock threshold. The Stock page filters by status. Adjust stock from a product's edit page; every movement (receiving, shipments, adjustments) is recorded with a full history.
 - **Accounts:** sign up, log in, change your password (which signs out your other devices) and change your email through a confirmation link.
 - **Roles:** admins manage the product catalog. Users can view products and adjust stock.
+- **Error handling:** every request goes through one API client. Errors show the server's message or a clear fallback (offline, timeout, rate limit, server error), an ended session returns you to login and back, and a page that breaks shows an error page instead of a blank screen.
 - **Security:** `httpOnly` session cookies, origin checks on every change, rate limits on sign-in and account changes, and an audit log of security events.
 - **Modern UI:** responsive Tailwind CSS interface with dark mode.
 

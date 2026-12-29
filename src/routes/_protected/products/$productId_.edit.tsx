@@ -102,6 +102,7 @@ function ProductDetailsForm({ product, productId }: { product: Product; productI
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   const mutation = useMutation({
+    meta: { showsOwnError: true },
     mutationFn: (input: UpdateProduct) => updateProduct(productId, input),
     onSuccess: async (updated) => {
       queryClient.setQueryData(['product', productId], updated);
@@ -180,6 +181,7 @@ function StockAdjustmentForm({ product, productId }: { product: Product; product
   const [successMessage, setSuccessMessage] = useState('');
 
   const mutation = useMutation({
+    meta: { showsOwnError: true },
     mutationFn: updateProductStock,
     onSuccess: async (updated) => {
       queryClient.setQueryData(['product', productId], updated);

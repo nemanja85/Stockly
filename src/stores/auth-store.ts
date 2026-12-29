@@ -22,6 +22,8 @@ type AuthState = {
   logout: () => Promise<void>;
   clearError: () => void;
   setUser: (user: AuthUser) => void;
+  /** Forgets the signed-in user after the server rejected the session. */
+  endSession: () => void;
 }
 
 let sessionRequest: Promise<void> | null = null;
@@ -124,5 +126,9 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
 
   setUser: (user) => {
     set({ user });
+  },
+
+  endSession: () => {
+    set({ user: null, isInitialized: true, error: null });
   },
 }));

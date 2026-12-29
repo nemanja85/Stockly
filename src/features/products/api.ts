@@ -1,101 +1,52 @@
+import { api } from '../../lib/api-client';
 import type { CreateProductInput, Product, UpdateProduct } from '../types';
 
-const API_URL =
-  import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api';
+type ListMeta = { page: number; pageSize: number; total: number; totalPages: number };
 
+const MAX_PAGE_SIZE = 100;
+
+function productPath(productId: string): string {
+  return `/products/${encodeURIComponent(productId)}`;
+}
+
+/** Every product. The API pages its results, so this follows the pages to the end. */
 export async function fetchProducts(): Promise<Product[]> {
-  const response = await fetch(`${API_URL}/products`, {
-    credentials: 'include',
-  });
+  const products: Product[] = [];
 
-  if (!response.ok) {
-    throw new Error('Failed to fetch products');
-  }
-  const paylod = await response.json() as { data: Product[]};
+  for (let page = 1; ; page += 1) {
+    const result = await api.list<Product, ListMeta>('/products', { params: { page, pageSize: MAX_PAGE_SIZE } });
+    products.push(...result.data);
 
-  return paylod.data
-}
-
-export async function fetchProduct(productId: string): Promise<Product> {
-  const response = await fetch(
-    `${API_URL}/products/${encodeURIComponent(productId)}`, {
-      credentials: 'include',
+    if (page >= result.meta.totalPages) {
+      return products;
     }
-  );
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch product (${response.status})`);
   }
-
-  const payload = (await response.json()) as { data: Product }
-
-  return payload.data;
 }
 
-export async function createProduct(
-  input: CreateProductInput,
-): Promise<Product> {
-  const response = await fetch(`${API_URL}/products`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(input),
-  });
+export function fetchProduct(productId: string): Promise<Product> {
+  return api.get<Product>(productPath(productId));
+}
 
-  if (!response.ok) {
-    throw new Error('Failed to create product');
-  }
+export function createProduct(input: CreateProductInput): Promise<Product> {
+  return api.post<Product>('/products', input);
+}
 
-  return response.json();
+export function updateProduct(id: string, input: UpdateProduct): Promise<Product> {
+  return api.patch<Product>(productPath(id), input);
 }
 
 export type UpdateProductStockInput = {
   productId: string;
   quantityChange: number;
+  /** Why the stock is changing. Stored as the movement's reason. */
   note: string;
 };
 
-export async function updateProductStock({
-  productId,
-  quantityChange,
-  note,
-}: UpdateProductStockInput): Promise<Product> {
-  const response = await fetch(`${API_URL}/products/${encodeURIComponent(productId)}/stock`, {
-    method: 'PATCH',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ quantityChange, note }),
+/** Records a manual stock adjustment and returns the product with its new quantity. */
+export function updateProductStock({ productId, quantityChange, note }: UpdateProductStockInput): Promise<Product> {
+  return api.post<Product>(`${productPath(productId)}/stock-adjustments`, {
+    type: 'ADJUSTMENT',
+    quantityChange,
+    reason: note,
   });
-
-  if (!response.ok) {
-    const body = await response.json().catch(() => null);
-
-    throw new Error(body?.message ?? 'Failed to update stock');
-  }
-
-  const body = await response.json();
-
-  return body.data ?? body;
-}
-
-
-export async function updateProduct(id: string, input: UpdateProduct): Promise<Product> {
-  const response = await fetch(`${API_URL}/products/${encodeURIComponent(id)}`, {
-    method: 'PATCH',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-  });
-
-  if (!response.ok) {
-    const body = await response.json().catch(() => null);
-
-    throw new Error(body?.message ?? 'Failed to update product');
-  }
-
-  const body = await response.json();
-
-  return body.data ?? body;
 }
