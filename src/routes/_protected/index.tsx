@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
 
+import { Button } from '../../components/Button';
 import { Skeleton } from '../../components/Skeleton';
 import { StatCard } from '../../components/StatCard';
 import { fetchProducts } from '../../features/products/api';
+import { getErrorMessage } from '../../lib/api-client';
 import { StockCharts } from '../../features/stock/StockCharts';
 
 export const Route = createFileRoute('/_protected/')({
@@ -16,7 +18,7 @@ const currencyFormatter = new Intl.NumberFormat('en-US', {
 });
 
 function DashboardPage() {
-  const { data, isLoading, isError } = useQuery({
+  const { data, error, isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ['products'],
     queryFn: fetchProducts,
   });
@@ -57,7 +59,11 @@ function DashboardPage() {
         role="alert"
         className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-300"
       >
-        Unable to load the dashboard. Please try again.
+        <p className="font-semibold">Unable to load the dashboard.</p>
+        <p className="mt-1">{getErrorMessage(error)}</p>
+        <Button variant="secondary" className="mt-4" onClick={() => void refetch()} isLoading={isFetching}>
+          Try again
+        </Button>
       </div>
     );
   }

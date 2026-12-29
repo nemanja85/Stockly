@@ -1,6 +1,7 @@
 import { Outlet } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { useThemeStore } from '../../stores/theme';
+import { Notifications } from '../Notifications';
 import { AppHeader } from './AppHeader';
 
 export function AppLayout() {
@@ -33,6 +34,8 @@ export function AppLayout() {
           Stockly · Product & Inventory Management
         </div>
       </footer>
+
+      <Notifications />
     </div>
   );
 }

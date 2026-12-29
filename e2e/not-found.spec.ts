@@ -41,7 +41,7 @@ test.describe('missing products', () => {
     await page.goto(`/products/${missingProductId}`);
 
     await expect(page.getByRole('heading', { level: 1, name: 'Could not load product' })).toBeVisible();
-    await expect(page.getByRole('alert')).toContainText('404');
+    await expect(page.getByRole('alert')).toHaveText('Product not found.');
 
     await page.getByRole('link', { name: 'Back to products' }).click();
     await expect(page).toHaveURL(/\/products$/);
